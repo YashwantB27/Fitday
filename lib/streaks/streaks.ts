@@ -76,3 +76,4 @@ export function calculateStreaks(
 
   return { currentStreak, longestStreak }
 }
+

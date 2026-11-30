@@ -1,7 +1,8 @@
 'use client'
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Download, Moon, Sun, Monitor, Volume2, Vibrate } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { Download, LogOut, Moon, Sun, Monitor, UserCheck, Volume2, Vibrate } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import { useAppContext } from '@/components/shared/Providers'
 import { cn } from '@/lib/utils'
@@ -26,8 +27,15 @@ interface SettingsData {
 }
 
 export default function SettingsPage() {
+  const router = useRouter()
   const qc = useQueryClient()
   const { theme, setTheme } = useAppContext()
+
+  const handleLogout = async () => {
+    await apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {})
+    qc.clear()
+    router.push('/login')
+  }
 
   const { data, isLoading } = useQuery<SettingsData>({
     queryKey: ['settings'],
@@ -67,22 +75,48 @@ export default function SettingsPage() {
       </div>
 
       {/* Account Card */}
-      <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] flex items-center justify-between">
+      <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] flex items-center justify-between gap-3">
         <div>
-          <div className="font-semibold text-sm">{data.user.isGuest ? 'Guest Mode' : data.user.email}</div>
+          <div className="font-semibold text-sm">
+            {data.user.isGuest ? 'Guest Mode' : data.user.name || data.user.email}
+          </div>
           <div className="text-xs text-[var(--muted)]">
-            {data.user.isGuest ? 'Data stored locally & synced to guest profile' : 'Signed in'}
+            {data.user.isGuest ? 'Data stored locally & synced to guest profile' : data.user.email}
           </div>
         </div>
-        {data.user.isGuest && (
+        {data.user.isGuest ? (
           <Link
             href="/login"
             className="px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-semibold min-h-[40px] flex items-center"
           >
             Sign In
           </Link>
+        ) : (
+          <button
+            onClick={handleLogout}
+            className="px-3.5 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold flex items-center gap-1.5 min-h-[40px] hover:bg-[var(--surface-hover)]"
+          >
+            <LogOut className="w-3.5 h-3.5" /> Sign Out
+          </button>
         )}
       </div>
+
+      {/* Personalization Link */}
+      <Link
+        href="/personalize"
+        className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] flex items-center justify-between hover:bg-[var(--surface-hover)] transition-colors"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+            <UserCheck className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="font-semibold text-sm">Body Details & Goal</div>
+            <div className="text-xs text-[var(--muted)]">Update height, weight, and regenerate your plan</div>
+          </div>
+        </div>
+        <span className="text-xs font-semibold text-emerald-500">Edit</span>
+      </Link>
 
       {/* Theme */}
       <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-3">

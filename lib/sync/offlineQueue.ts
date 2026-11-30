@@ -54,3 +54,4 @@ export async function getPendingCount(): Promise<number> {
   if (!db) return 0
   return db.count(STORE_NAME)
 }
+

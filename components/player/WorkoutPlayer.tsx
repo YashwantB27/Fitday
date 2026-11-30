@@ -546,3 +546,4 @@ export function WorkoutPlayer({
     </div>
   )
 }
+

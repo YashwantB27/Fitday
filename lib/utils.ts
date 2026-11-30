@@ -58,3 +58,4 @@ export const WEEKDAY_FULL_NAMES = [
   'Friday',
   'Saturday',
 ] as const
+

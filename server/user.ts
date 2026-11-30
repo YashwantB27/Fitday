@@ -1,5 +1,6 @@
 import { prisma } from './db'
 import { auth } from './auth'
+import { getSessionCookieUserId } from './session'
 import { NextResponse } from 'next/server'
 
 export interface UserSettings {
@@ -34,6 +35,12 @@ export function parseSettings(raw: string | null | undefined): UserSettings {
 }
 
 export async function resolveUser(request: Request): Promise<{ userId: string; isGuest: boolean } | null> {
+  const cookieUserId = await getSessionCookieUserId()
+  if (cookieUserId) {
+    const exists = await prisma.user.findUnique({ where: { id: cookieUserId }, select: { id: true } })
+    if (exists) return { userId: exists.id, isGuest: false }
+  }
+
   const session = await auth()
   if (session?.user?.id) {
     return { userId: session.user.id, isGuest: false }
@@ -75,3 +82,4 @@ export function checkRateLimit(key: string, limit = 120, windowMs = 60_000): Nex
   }
   return null
 }
+
