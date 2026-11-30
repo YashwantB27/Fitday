@@ -3,10 +3,9 @@
 import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import { Check, ChevronDown, ChevronRight, Coffee, Flame, Play, Timer } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Coffee, Flame, Play, Sparkles, Timer } from 'lucide-react'
 import { apiFetch, queueOrFetchSetLog } from '@/lib/api'
 import { cn, formatDuration, getGreeting, getLocalDateString } from '@/lib/utils'
-import { OnboardingFlow } from '@/components/today/OnboardingFlow'
 import { PlayerPlanItem, PlayerSetLog, WorkoutPlayer } from '@/components/player/WorkoutPlayer'
 import Link from 'next/link'
 
@@ -127,12 +126,38 @@ export default function TodayPage() {
 
   if (!data?.hasPlan) {
     return (
-      <OnboardingFlow
-        onComplete={() => {
-          qc.invalidateQueries({ queryKey: ['today'] })
-          qc.invalidateQueries({ queryKey: ['plan'] })
-        }}
-      />
+      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center space-y-5 px-2">
+        <div className="w-16 h-16 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+          <Sparkles className="w-8 h-8" />
+        </div>
+        <div className="space-y-2 max-w-sm">
+          <h1 className="text-2xl font-bold tracking-tight">Build Your FitDay Plan</h1>
+          <p className="text-sm text-[var(--muted)]">
+            Tell us your height, weight, and fitness goal so we can create a personalized weekly workout schedule.
+          </p>
+        </div>
+        <div className="w-full max-w-xs space-y-2.5 pt-2">
+          <Link
+            href="/personalize"
+            className="w-full py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm flex items-center justify-center gap-2 min-h-[52px] transition-colors shadow-sm"
+          >
+            Personalize My Plan
+          </Link>
+          <button
+            onClick={async () => {
+              await apiFetch('/api/plans', {
+                method: 'POST',
+                body: JSON.stringify({ name: 'Starter Plan', isActive: true, template: 'full_body' }),
+              })
+              qc.invalidateQueries({ queryKey: ['today'] })
+              qc.invalidateQueries({ queryKey: ['plan'] })
+            }}
+            className="w-full py-3 px-5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--surface-hover)] text-sm font-medium min-h-[48px] transition-colors"
+          >
+            Quick Start (Balanced Template)
+          </button>
+        </div>
+      </div>
     )
   }
 

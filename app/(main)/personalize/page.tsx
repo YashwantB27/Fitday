@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import Link from 'next/link'
 import { ArrowRight, Check, Dumbbell, Flame, Ruler, Scale, Sparkles } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -114,11 +115,19 @@ export default function PersonalizePage() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 pb-8">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Personalize Your Plan</h1>
-        <p className="text-sm text-[var(--muted)] mt-1">
-          Enter your body details and goal so we can tailor your weekly exercises, sets, and rest times.
-        </p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Personalize Your Plan</h1>
+          <p className="text-sm text-[var(--muted)] mt-1">
+            Enter your body details and goal so we can tailor your weekly exercises, sets, and rest times.
+          </p>
+        </div>
+        <Link
+          href="/today"
+          className="text-xs font-medium text-[var(--muted)] hover:text-[var(--fg)] px-2.5 py-1.5 rounded-lg border border-[var(--border)] shrink-0"
+        >
+          Today
+        </Link>
       </div>
 
       {/* Body Details */}
@@ -272,3 +281,4 @@ export default function PersonalizePage() {
     </form>
   )
 }
+

@@ -32,7 +32,7 @@ export async function GET(request: Request) {
           ],
         },
         ...(muscle && muscle !== 'all' ? [{ muscleGroup: muscle }] : []),
-        ...(type === 'REPS' || type === 'TIMED' ? [{ type }] : []),
+        ...(type === 'REPS' || type === 'TIMED' ? [{ type: type as 'REPS' | 'TIMED' }] : []),
       ],
     },
     orderBy: [{ isCustom: 'desc' }, { name: 'asc' }],

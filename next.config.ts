@@ -2,8 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // cacheComponents removed: it caused "Blocking Route" errors with new Date() in client components
   turbopack: {
     rules: {
       "*.css": {

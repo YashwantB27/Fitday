@@ -1,8 +1,17 @@
-import { PrismaClient } from '@prisma/client'
+import { ExerciseType, PrismaClient } from '@prisma/client'
 
 const prisma = new PrismaClient()
 
-const EXERCISES = [
+const EXERCISES: Array<{
+  name: string
+  muscleGroup: string
+  type: ExerciseType
+  defaultSets: number
+  defaultReps?: number
+  defaultDurationSec?: number
+  defaultRestSec: number
+  instructions: string
+}> = [
   // CHEST
   { name: 'Push-Up', muscleGroup: 'chest', type: 'REPS', defaultSets: 3, defaultReps: 15, defaultRestSec: 60, instructions: 'Start in plank position, lower your chest to the floor, then push back up.' },
   { name: 'Bench Press', muscleGroup: 'chest', type: 'REPS', defaultSets: 4, defaultReps: 8, defaultRestSec: 90, instructions: 'Lie on bench, grip bar slightly wider than shoulder-width, lower to chest, press up.' },
