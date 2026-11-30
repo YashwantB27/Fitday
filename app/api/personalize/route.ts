@@ -10,6 +10,7 @@ const personalizeSchema = z.object({
   age: z.number().int().min(12).max(110).optional().nullable(),
   gender: z.enum(['male', 'female', 'other']).optional().nullable(),
   fitnessGoal: z.enum(['gain', 'lose', 'balanced']),
+  workoutLocation: z.enum(['home', 'gym']).default('home'),
   activityDays: z.number().int().min(2).max(7).default(4),
 })
 
@@ -27,6 +28,7 @@ export async function GET(request: Request) {
       age: true,
       gender: true,
       fitnessGoal: true,
+      workoutLocation: true,
       activityDays: true,
     },
   })
@@ -44,7 +46,7 @@ export async function POST(request: Request) {
     return errorResponse('VALIDATION_ERROR', parsed.error.issues[0]?.message || 'Invalid body details', 400)
   }
 
-  const { heightCm, weightKg, age, gender, fitnessGoal, activityDays } = parsed.data
+  const { heightCm, weightKg, age, gender, fitnessGoal, workoutLocation, activityDays } = parsed.data
   const bmi = weightKg / Math.pow(heightCm / 100, 2)
 
   await prisma.user.update({
@@ -55,11 +57,12 @@ export async function POST(request: Request) {
       age: age ?? null,
       gender: gender ?? null,
       fitnessGoal,
+      workoutLocation,
       activityDays,
     },
   })
 
-  // Generate personalized workout plan based on height, weight, BMI, and goal
+  // Generate personalized workout plan based on height, weight, BMI, goal, and workout location
   const exercises = await prisma.exercise.findMany({ where: { isCustom: false } })
   const byName = (name: string) =>
     exercises.find((e) => e.name.toLowerCase() === name.toLowerCase())
@@ -67,26 +70,55 @@ export async function POST(request: Request) {
   // Choose intensity & rest based on goal and BMI
   const isHeavyBuild = fitnessGoal === 'gain'
   const isFatLoss = fitnessGoal === 'lose'
+  const isGym = workoutLocation === 'gym'
 
-  const gainSplits = [
-    ['Bench Press', 'Push-Up', 'Overhead Press', 'Lateral Raise', 'Diamond Push-Up', 'Plank'], // Push
-    ['Pull-Up', 'Bent-Over Row', 'Lat Pulldown', 'Bicep Curl', 'Hammer Curl', 'Superman'], // Pull
-    ['Squat', 'Romanian Deadlift', 'Lunge', 'Glute Bridge', 'Calf Raise', 'Wall Sit'], // Legs
+  const gymGainSplits = [
+    ['Bench Press', 'Overhead Press', 'Chest Fly', 'Lateral Raise', 'Tricep Pushdown', 'Overhead Tricep Extension'],
+    ['Lat Pulldown', 'Bent-Over Row', 'Face Pull', 'Bicep Curl', 'Hammer Curl', 'Concentration Curl'],
+    ['Squat', 'Romanian Deadlift', 'Lunge', 'Calf Raise', 'Glute Bridge', 'Wall Sit'],
   ]
 
-  const loseSplits = [
-    ['Jumping Jacks', 'Burpee', 'Squat', 'Mountain Climber', 'High Knees', 'Plank'], // HIIT Cardio
-    ['Push-Up', 'Lunge', 'Bent-Over Row', 'Jumping Jacks', 'Bicycle Crunch', 'Side Plank'], // Metabolic Full Body
-    ['Jump Rope', 'Box Jump', 'Kettlebell Swing', 'Thrusters', 'Russian Twist', 'Bear Crawl'], // Conditioning
+  const homeGainSplits = [
+    ['Push-Up', 'Incline Push-Up', 'Diamond Push-Up', 'Plank', 'Side Plank', 'Superman'],
+    ['Superman', 'Dead Bug', 'Leg Raise', 'Crunch', 'Bicycle Crunch', 'Plank'],
+    ['Squat', 'Lunge', 'Glute Bridge', 'Step-Up', 'Calf Raise', 'Wall Sit'],
   ]
 
-  const balancedSplits = [
-    ['Squat', 'Push-Up', 'Bent-Over Row', 'Plank', 'Hip Flexor Stretch'],
-    ['Overhead Press', 'Lunge', 'Lat Pulldown', 'Jumping Jacks', 'Dead Bug', 'Child\'s Pose'],
-    ['Glute Bridge', 'Incline Push-Up', 'Bicep Curl', 'Mountain Climber', 'Hamstring Stretch'],
+  const gymLoseSplits = [
+    ['Kettlebell Swing', 'Thrusters', 'Lat Pulldown', 'Box Jump', 'Mountain Climber', 'Plank'],
+    ['Bench Press', 'Bent-Over Row', 'Lunge', 'Jump Rope', 'Russian Twist', 'High Knees'],
+    ['Romanian Deadlift', 'Overhead Press', 'Step-Up', 'Burpee', 'Bicycle Crunch', 'Bear Crawl'],
   ]
 
-  const splits = isHeavyBuild ? gainSplits : isFatLoss ? loseSplits : balancedSplits
+  const homeLoseSplits = [
+    ['Jumping Jacks', 'Burpee', 'Squat', 'Mountain Climber', 'High Knees', 'Plank'],
+    ['Push-Up', 'Lunge', 'Bear Crawl', 'Jumping Jacks', 'Bicycle Crunch', 'Side Plank'],
+    ['High Knees', 'Burpee', 'Glute Bridge', 'Leg Raise', 'Russian Twist', 'Wall Sit'],
+  ]
+
+  const gymBalancedSplits = [
+    ['Bench Press', 'Bent-Over Row', 'Squat', 'Overhead Press', 'Plank', 'Hip Flexor Stretch'],
+    ['Lat Pulldown', 'Romanian Deadlift', 'Chest Fly', 'Bicep Curl', 'Tricep Pushdown', "Child's Pose"],
+    ['Lunge', 'Lateral Raise', 'Face Pull', 'Kettlebell Swing', 'Dead Bug', 'Hamstring Stretch'],
+  ]
+
+  const homeBalancedSplits = [
+    ['Squat', 'Push-Up', 'Superman', 'Plank', 'Hip Flexor Stretch'],
+    ['Incline Push-Up', 'Lunge', 'Jumping Jacks', 'Dead Bug', "Child's Pose"],
+    ['Glute Bridge', 'Diamond Push-Up', 'Mountain Climber', 'Leg Raise', 'Hamstring Stretch'],
+  ]
+
+  const splits = isHeavyBuild
+    ? isGym
+      ? gymGainSplits
+      : homeGainSplits
+    : isFatLoss
+    ? isGym
+      ? gymLoseSplits
+      : homeLoseSplits
+    : isGym
+    ? gymBalancedSplits
+    : homeBalancedSplits
 
   const activeWeekdaysByCount: Record<number, number[]> = {
     2: [1, 4],
@@ -152,10 +184,11 @@ export async function POST(request: Request) {
     }
   })
 
+  const locationPrefix = isGym ? 'Gym' : 'Home'
   const planNameMap = {
-    gain: 'Muscle & Mass Builder',
-    lose: 'Fat Burn & Conditioning',
-    balanced: 'Balanced Fitness Plan',
+    gain: `${locationPrefix} Muscle & Mass Builder`,
+    lose: `${locationPrefix} Fat Burn & Conditioning`,
+    balanced: `${locationPrefix} Balanced Fitness Plan`,
   }
 
   await prisma.plan.updateMany({
@@ -189,3 +222,4 @@ export async function POST(request: Request) {
     bmi: Number(bmi.toFixed(1)),
   })
 }
+

@@ -20,9 +20,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] flex flex-col md:flex-row">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 border-r border-[var(--border)] bg-[var(--surface)] p-4">
+      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 border-r border-[var(--border)] bg-[var(--surface)] backdrop-blur-xl p-4">
         <div className="flex items-center gap-2.5 px-3 py-3 mb-6">
-          <div className="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-violet-600 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-purple-500/30">
             F
           </div>
           <div>
@@ -40,9 +40,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-colors min-h-[48px]',
+                  'flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all min-h-[48px]',
                   active
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                    ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 shadow-sm'
                     : 'text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]'
                 )}
               >
@@ -75,7 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Bottom Tab Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md pb-safe"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[var(--border)] bg-[var(--surface)] backdrop-blur-xl pb-safe"
       >
         <div className="grid grid-cols-4 h-16">
           {NAV_ITEMS.map((item) => {
@@ -88,7 +88,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className={cn(
                   'flex flex-col items-center justify-center gap-1 text-xs font-medium min-h-[48px] transition-colors',
                   active
-                    ? 'text-emerald-600 dark:text-emerald-400'
+                    ? 'text-purple-600 dark:text-purple-400'
                     : 'text-[var(--muted)]'
                 )}
               >

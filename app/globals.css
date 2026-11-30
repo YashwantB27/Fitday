@@ -2,34 +2,49 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #F8FAFC;
-  --surface: #FFFFFF;
-  --surface-hover: #F1F5F9;
-  --fg: #0F172A;
-  --muted: #64748B;
-  --border: #E2E8F0;
-  --primary: #10B981;
-  --accent: #F59E0B;
+  --bg: #F5F3FF;
+  --surface: rgba(255, 255, 255, 0.68);
+  --surface-hover: rgba(243, 232, 255, 0.72);
+  --fg: #1E1B4B;
+  --muted: #6B6488;
+  --border: rgba(139, 92, 246, 0.2);
+  --primary: #8B5CF6;
+  --accent: #C084FC;
   --danger: #EF4444;
+  --glass-shadow: 0 8px 32px rgba(109, 40, 217, 0.1);
 }
 
 .dark {
-  --bg: #0B0F14;
-  --surface: #121821;
-  --surface-hover: #1A222E;
-  --fg: #F8FAFC;
-  --muted: #94A3B8;
-  --border: #1E293B;
-  --primary: #10B981;
-  --accent: #F59E0B;
+  --bg: #090612;
+  --surface: rgba(24, 16, 44, 0.62);
+  --surface-hover: rgba(46, 30, 82, 0.68);
+  --fg: #F5F3FF;
+  --muted: #A79EC4;
+  --border: rgba(167, 139, 250, 0.2);
+  --primary: #8B5CF6;
+  --accent: #C084FC;
   --danger: #EF4444;
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
 }
 
 body {
   background-color: var(--bg);
+  background-image:
+    radial-gradient(at 15% 10%, rgba(139, 92, 246, 0.22) 0px, transparent 50%),
+    radial-gradient(at 85% 20%, rgba(192, 132, 252, 0.18) 0px, transparent 48%),
+    radial-gradient(at 50% 90%, rgba(124, 58, 237, 0.16) 0px, transparent 55%);
+  background-attachment: fixed;
   color: var(--fg);
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   -webkit-tap-highlight-color: transparent;
+}
+
+.glass {
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  box-shadow: var(--glass-shadow);
 }
 
 .tabular-nums {

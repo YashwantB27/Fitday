@@ -80,7 +80,7 @@ function SortableItem({
     <div
       ref={setNodeRef}
       style={style}
-      className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] flex items-center gap-3"
+      className="p-3.5 rounded-2xl glass flex items-center gap-3"
     >
       <button
         {...attributes}
@@ -251,11 +251,11 @@ export default function PlanPage() {
 
   if (!plan) {
     return (
-      <div className="p-8 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-center space-y-4">
+      <div className="p-8 rounded-2xl glass text-center space-y-4">
         <h1 className="text-xl font-bold">No Active Plan</h1>
         <p className="text-sm text-[var(--muted)]">Pick a starter template or create a custom weekly plan.</p>
         <div className="flex flex-wrap gap-2 justify-center">
-          <button onClick={() => importTemplate('full_body')} className="px-4 py-2.5 rounded-xl bg-emerald-500 text-white text-sm font-semibold min-h-[44px]">
+          <button onClick={() => importTemplate('full_body')} className="px-4 py-2.5 rounded-xl bg-purple-500 text-white text-sm font-semibold min-h-[44px]">
             Full Body (3d)
           </button>
           <button onClick={() => importTemplate('ppl')} className="px-4 py-2.5 rounded-xl bg-[var(--surface-hover)] text-sm font-semibold min-h-[44px]">
@@ -278,7 +278,7 @@ export default function PlanPage() {
         </div>
         <button
           onClick={() => setCopyModalOpen(true)}
-          className="px-3 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-medium flex items-center gap-1.5 min-h-[40px]"
+          className="px-3 py-2 rounded-xl glass text-xs font-medium flex items-center gap-1.5 min-h-[40px]"
         >
           <Copy className="w-3.5 h-3.5" /> Copy Day
         </button>
@@ -296,7 +296,7 @@ export default function PlanPage() {
               className={cn(
                 'py-2.5 rounded-xl text-xs font-semibold flex flex-col items-center gap-0.5 border transition-all min-h-[52px] justify-center',
                 selected
-                  ? 'bg-emerald-500 text-white border-emerald-500'
+                  ? 'bg-purple-500 text-white border-purple-500'
                   : 'bg-[var(--surface)] border-[var(--border)] text-[var(--muted)]'
               )}
             >
@@ -310,7 +310,7 @@ export default function PlanPage() {
       </div>
 
       {/* Rest Day Toggle */}
-      <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
+      <div className="flex items-center justify-between p-3.5 rounded-2xl glass">
         <span className="text-sm font-medium">Mark {WEEKDAY_NAMES[selectedWeekday]} as Rest Day</span>
         <button
           role="switch"
@@ -362,13 +362,13 @@ export default function PlanPage() {
       <div className="pt-2 space-y-2">
         <p className="text-xs font-medium text-[var(--muted)] uppercase tracking-wider">Switch Template</p>
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => importTemplate('full_body')} className="px-3 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-medium min-h-[40px]">
+          <button onClick={() => importTemplate('full_body')} className="px-3 py-2 rounded-xl glass text-xs font-medium min-h-[40px]">
             Full Body 3x
           </button>
-          <button onClick={() => importTemplate('ppl')} className="px-3 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-medium min-h-[40px]">
+          <button onClick={() => importTemplate('ppl')} className="px-3 py-2 rounded-xl glass text-xs font-medium min-h-[40px]">
             Push / Pull / Legs
           </button>
-          <button onClick={() => importTemplate('seven_min')} className="px-3 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-medium min-h-[40px]">
+          <button onClick={() => importTemplate('seven_min')} className="px-3 py-2 rounded-xl glass text-xs font-medium min-h-[40px]">
             7-Min Workout
           </button>
         </div>
@@ -377,7 +377,7 @@ export default function PlanPage() {
       {/* Floating Add Button */}
       <button
         onClick={() => setLibraryOpen(true)}
-        className="fixed bottom-20 md:bottom-8 right-5 z-30 px-5 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold shadow-lg flex items-center gap-2 min-h-[52px]"
+        className="fixed bottom-20 md:bottom-8 right-5 z-30 px-5 py-3.5 rounded-full bg-purple-500 hover:bg-purple-600 text-white font-semibold shadow-lg flex items-center gap-2 min-h-[52px]"
       >
         <Plus className="w-5 h-5" /> Add exercise
       </button>
@@ -385,7 +385,7 @@ export default function PlanPage() {
       {/* Exercise Library Modal */}
       {libraryOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-end md:items-center justify-center p-0 md:p-4">
-          <div className="bg-[var(--surface)] border border-[var(--border)] rounded-t-3xl md:rounded-2xl w-full max-w-lg max-h-[85vh] flex flex-col">
+          <div className="glass rounded-t-3xl md:rounded-2xl w-full max-w-lg max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between p-4 border-b border-[var(--border)]">
               <h2 className="font-bold text-lg">Exercise Library</h2>
               <button onClick={() => setLibraryOpen(false)} className="p-2 rounded-xl min-w-[40px] min-h-[40px]">
@@ -412,7 +412,7 @@ export default function PlanPage() {
                     className={cn(
                       'px-3 py-1.5 rounded-full text-xs font-medium capitalize shrink-0',
                       muscleFilter === m
-                        ? 'bg-emerald-500 text-white'
+                        ? 'bg-purple-500 text-white'
                         : 'bg-[var(--bg)] text-[var(--muted)]'
                     )}
                   >
@@ -422,7 +422,7 @@ export default function PlanPage() {
               </div>
               <button
                 onClick={() => setCustomOpen(!customOpen)}
-                className="text-xs font-semibold text-emerald-500 hover:underline"
+                className="text-xs font-semibold text-purple-500 hover:underline"
               >
                 + Create custom exercise
               </button>
@@ -434,13 +434,13 @@ export default function PlanPage() {
                     placeholder="Exercise name"
                     value={customName}
                     onChange={(e) => setCustomName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-sm"
+                    className="w-full px-3 py-2 rounded-lg glass text-sm"
                   />
                   <div className="flex gap-2">
                     <select
                       value={customMuscle}
                       onChange={(e) => setCustomMuscle(e.target.value)}
-                      className="flex-1 px-3 py-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-sm"
+                      className="flex-1 px-3 py-2 rounded-lg glass text-sm"
                     >
                       {['chest', 'back', 'legs', 'shoulders', 'arms', 'core', 'cardio', 'flexibility'].map((m) => (
                         <option key={m} value={m}>{m}</option>
@@ -449,13 +449,13 @@ export default function PlanPage() {
                     <select
                       value={customType}
                       onChange={(e) => setCustomType(e.target.value as 'REPS' | 'TIMED')}
-                      className="flex-1 px-3 py-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-sm"
+                      className="flex-1 px-3 py-2 rounded-lg glass text-sm"
                     >
                       <option value="REPS">Reps</option>
                       <option value="TIMED">Timed</option>
                     </select>
                   </div>
-                  <button type="submit" className="w-full py-2 rounded-lg bg-emerald-500 text-white text-sm font-semibold">
+                  <button type="submit" className="w-full py-2 rounded-lg bg-purple-500 text-white text-sm font-semibold">
                     Save & Add
                   </button>
                 </form>
@@ -475,7 +475,7 @@ export default function PlanPage() {
                       {ex.muscleGroup} · {ex.type === 'TIMED' ? `${ex.defaultDurationSec}s` : `${ex.defaultSets}×${ex.defaultReps}`}
                     </div>
                   </div>
-                  <Plus className="w-4 h-4 text-emerald-500" />
+                  <Plus className="w-4 h-4 text-purple-500" />
                 </button>
               ))}
             </div>
@@ -486,7 +486,7 @@ export default function PlanPage() {
       {/* Edit Item Sheet */}
       {editingItem && currentDay && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-end md:items-center justify-center">
-          <div className="bg-[var(--surface)] border border-[var(--border)] rounded-t-3xl md:rounded-2xl w-full max-w-md p-5 space-y-4">
+          <div className="glass rounded-t-3xl md:rounded-2xl w-full max-w-md p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-bold text-lg">{editingItem.exercise.name}</h2>
               <button onClick={() => setEditingItem(null)} className="p-2"><X className="w-5 h-5" /></button>
@@ -566,7 +566,7 @@ export default function PlanPage() {
                 await saveDay(currentDay.isRestDay, updated)
                 setEditingItem(null)
               }}
-              className="w-full py-3.5 rounded-2xl bg-emerald-500 text-white font-semibold min-h-[48px]"
+              className="w-full py-3.5 rounded-2xl bg-purple-500 text-white font-semibold min-h-[48px]"
             >
               Save Changes
             </button>
@@ -577,7 +577,7 @@ export default function PlanPage() {
       {/* Copy Day Modal */}
       {copyModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 max-w-sm w-full space-y-4">
+          <div className="glass rounded-2xl p-5 max-w-sm w-full space-y-4">
             <h2 className="font-bold text-lg">Copy {WEEKDAY_NAMES[selectedWeekday]} to…</h2>
             <div className="grid grid-cols-4 gap-2">
               {[1, 2, 3, 4, 5, 6, 0].filter((d) => d !== selectedWeekday).map((d) => {
@@ -590,7 +590,7 @@ export default function PlanPage() {
                     }
                     className={cn(
                       'py-2.5 rounded-xl border text-xs font-semibold min-h-[44px]',
-                      checked ? 'bg-emerald-500 text-white border-emerald-500' : 'border-[var(--border)]'
+                      checked ? 'bg-purple-500 text-white border-purple-500' : 'border-[var(--border)]'
                     )}
                   >
                     {WEEKDAY_NAMES[d]}
@@ -602,7 +602,7 @@ export default function PlanPage() {
               <button onClick={() => setCopyModalOpen(false)} className="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-sm">
                 Cancel
               </button>
-              <button onClick={handleCopyDay} className="flex-1 py-2.5 rounded-xl bg-emerald-500 text-white text-sm font-semibold">
+              <button onClick={handleCopyDay} className="flex-1 py-2.5 rounded-xl bg-purple-500 text-white text-sm font-semibold">
                 Copy
               </button>
             </div>

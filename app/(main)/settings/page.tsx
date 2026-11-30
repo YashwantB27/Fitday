@@ -75,7 +75,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Account Card */}
-      <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] flex items-center justify-between gap-3">
+      <div className="p-4 rounded-2xl glass flex items-center justify-between gap-3">
         <div>
           <div className="font-semibold text-sm">
             {data.user.isGuest ? 'Guest Mode' : data.user.name || data.user.email}
@@ -87,7 +87,7 @@ export default function SettingsPage() {
         {data.user.isGuest ? (
           <Link
             href="/login"
-            className="px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-semibold min-h-[40px] flex items-center"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 text-white text-xs font-semibold min-h-[40px] flex items-center shadow-sm shadow-purple-500/25"
           >
             Sign In
           </Link>
@@ -104,22 +104,22 @@ export default function SettingsPage() {
       {/* Personalization Link */}
       <Link
         href="/personalize"
-        className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] flex items-center justify-between hover:bg-[var(--surface-hover)] transition-colors"
+        className="p-4 rounded-2xl glass flex items-center justify-between hover:bg-[var(--surface-hover)] transition-colors"
       >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-500 dark:text-purple-400 flex items-center justify-center">
             <UserCheck className="w-5 h-5" />
           </div>
           <div>
-            <div className="font-semibold text-sm">Body Details & Goal</div>
-            <div className="text-xs text-[var(--muted)]">Update height, weight, and regenerate your plan</div>
+            <div className="font-semibold text-sm">Body Details, Location & Goal</div>
+            <div className="text-xs text-[var(--muted)]">Update height, weight, home/gym & regenerate plan</div>
           </div>
         </div>
-        <span className="text-xs font-semibold text-emerald-500">Edit</span>
+        <span className="text-xs font-semibold text-purple-500 dark:text-purple-400">Edit</span>
       </Link>
 
       {/* Theme */}
-      <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-3">
+      <div className="p-4 rounded-2xl glass space-y-3">
         <span className="text-sm font-semibold block">Theme</span>
         <div className="grid grid-cols-3 gap-2">
           {(
@@ -139,10 +139,10 @@ export default function SettingsPage() {
                   updateSetting({ theme: opt.id })
                 }}
                 className={cn(
-                  'py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[44px]',
+                  'py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[44px] transition-all',
                   active
-                    ? 'bg-emerald-500 text-white border-emerald-500'
-                    : 'bg-[var(--bg)] border-[var(--border)]'
+                    ? 'bg-purple-600 text-white border-purple-500 shadow-sm shadow-purple-500/25'
+                    : 'bg-[var(--bg)]/60 border-[var(--border)]'
                 )}
               >
                 <Icon className="w-4 h-4" /> {opt.label}
@@ -153,7 +153,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Preferences */}
-      <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-4">
+      <div className="p-4 rounded-2xl glass space-y-4">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium">Weight Units</span>
           <div className="flex gap-1.5">
@@ -163,7 +163,7 @@ export default function SettingsPage() {
                 onClick={() => updateSetting({ units: u })}
                 className={cn(
                   'px-3.5 py-1.5 rounded-xl text-xs font-semibold uppercase min-h-[38px]',
-                  s.units === u ? 'bg-emerald-500 text-white' : 'bg-[var(--bg)] border border-[var(--border)]'
+                  s.units === u ? 'bg-purple-600 text-white' : 'bg-[var(--bg)]/60 border border-[var(--border)]'
                 )}
               >
                 {u}
@@ -180,7 +180,7 @@ export default function SettingsPage() {
             role="switch"
             aria-checked={s.sound}
             onClick={() => updateSetting({ sound: !s.sound })}
-            className={cn('w-12 h-7 rounded-full p-1 transition-colors', s.sound ? 'bg-emerald-500' : 'bg-[var(--border)]')}
+            className={cn('w-12 h-7 rounded-full p-1 transition-colors', s.sound ? 'bg-purple-600' : 'bg-[var(--border)]')}
           >
             <div className={cn('w-5 h-5 rounded-full bg-white transition-transform', s.sound ? 'translate-x-5' : 'translate-x-0')} />
           </button>
@@ -194,7 +194,7 @@ export default function SettingsPage() {
             role="switch"
             aria-checked={s.vibration}
             onClick={() => updateSetting({ vibration: !s.vibration })}
-            className={cn('w-12 h-7 rounded-full p-1 transition-colors', s.vibration ? 'bg-emerald-500' : 'bg-[var(--border)]')}
+            className={cn('w-12 h-7 rounded-full p-1 transition-colors', s.vibration ? 'bg-purple-600' : 'bg-[var(--border)]')}
           >
             <div className={cn('w-5 h-5 rounded-full bg-white transition-transform', s.vibration ? 'translate-x-5' : 'translate-x-0')} />
           </button>
@@ -208,7 +208,7 @@ export default function SettingsPage() {
             max={300}
             value={s.defaultRestSec}
             onChange={(e) => updateSetting({ defaultRestSec: Number(e.target.value) || 60 })}
-            className="w-20 px-3 py-1.5 rounded-xl bg-[var(--bg)] border border-[var(--border)] text-sm text-right"
+            className="w-20 px-3 py-1.5 rounded-xl bg-[var(--bg)]/60 border border-[var(--border)] text-sm text-right"
           />
         </div>
       </div>
@@ -216,7 +216,7 @@ export default function SettingsPage() {
       {/* Export */}
       <button
         onClick={exportJson}
-        className="w-full py-3.5 px-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] font-medium text-sm flex items-center justify-center gap-2 min-h-[48px]"
+        className="w-full py-3.5 px-4 rounded-2xl glass font-medium text-sm flex items-center justify-center gap-2 min-h-[48px] hover:bg-[var(--surface-hover)] transition-colors"
       >
         <Download className="w-4 h-4" /> Export Data (JSON)
       </button>

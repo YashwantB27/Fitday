@@ -4,11 +4,12 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
-import { ArrowRight, Check, Dumbbell, Flame, Ruler, Scale, Sparkles } from 'lucide-react'
+import { ArrowRight, Building2, Check, Dumbbell, Flame, Home, Ruler, Scale, Sparkles } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 type Goal = 'gain' | 'lose' | 'balanced'
+type WorkoutLocation = 'home' | 'gym'
 
 interface ProfileResponse {
   profile: {
@@ -18,9 +19,25 @@ interface ProfileResponse {
     age: number | null
     gender: 'male' | 'female' | 'other' | null
     fitnessGoal: Goal | null
+    workoutLocation: WorkoutLocation | null
     activityDays: number | null
   } | null
 }
+
+const LOCATIONS = [
+  {
+    id: 'home' as const,
+    label: 'At Home',
+    desc: 'Bodyweight-focused plans with minimal or no weights',
+    icon: Home,
+  },
+  {
+    id: 'gym' as const,
+    label: 'At the Gym',
+    desc: 'Weights, barbells, dumbbells & cable machine exercises',
+    icon: Building2,
+  },
+]
 
 const GOALS = [
   {
@@ -57,6 +74,7 @@ export default function PersonalizePage() {
   const [age, setAge] = useState('25')
   const [gender, setGender] = useState<'male' | 'female' | 'other'>('male')
   const [fitnessGoal, setFitnessGoal] = useState<Goal>('balanced')
+  const [workoutLocation, setWorkoutLocation] = useState<WorkoutLocation>('home')
   const [activityDays, setActivityDays] = useState(4)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -68,6 +86,7 @@ export default function PersonalizePage() {
       if (data.profile.age) setAge(String(data.profile.age))
       if (data.profile.gender) setGender(data.profile.gender)
       if (data.profile.fitnessGoal) setFitnessGoal(data.profile.fitnessGoal)
+      if (data.profile.workoutLocation) setWorkoutLocation(data.profile.workoutLocation)
       if (data.profile.activityDays) setActivityDays(data.profile.activityDays)
     }
   }, [data])
@@ -99,6 +118,7 @@ export default function PersonalizePage() {
           age: age ? Number(age) : null,
           gender,
           fitnessGoal,
+          workoutLocation,
           activityDays,
         }),
       })
@@ -131,7 +151,7 @@ export default function PersonalizePage() {
       </div>
 
       {/* Body Details */}
-      <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-4">
+      <div className="p-4 rounded-2xl glass space-y-4">
         <h2 className="text-sm font-semibold">Body Details</h2>
 
         <div className="grid grid-cols-2 gap-3">
@@ -194,13 +214,51 @@ export default function PersonalizePage() {
         </div>
 
         {bmi !== null && (
-          <div className="p-3 rounded-xl bg-[var(--bg)] flex items-center justify-between text-xs">
+          <div className="p-3 rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] flex items-center justify-between text-xs">
             <span className="text-[var(--muted)]">Estimated BMI</span>
             <span className="font-semibold tabular-nums">
-              {bmi.toFixed(1)} · <span className="text-emerald-500">{bmiCategory}</span>
+              {bmi.toFixed(1)} · <span className="text-purple-500 dark:text-purple-400">{bmiCategory}</span>
             </span>
           </div>
         )}
+      </div>
+
+      {/* Workout Location (Home vs Gym) */}
+      <div className="space-y-3">
+        <h2 className="text-sm font-semibold">Where Do You Exercise?</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {LOCATIONS.map((loc) => {
+            const Icon = loc.icon
+            const selected = workoutLocation === loc.id
+            return (
+              <button
+                type="button"
+                key={loc.id}
+                onClick={() => setWorkoutLocation(loc.id)}
+                className={cn(
+                  'w-full text-left p-4 rounded-2xl border backdrop-blur-xl transition-all flex items-center gap-3 min-h-[72px]',
+                  selected
+                    ? 'border-purple-500 bg-purple-500/15 shadow-lg shadow-purple-500/10'
+                    : 'glass hover:bg-[var(--surface-hover)]'
+                )}
+              >
+                <div
+                  className={cn(
+                    'w-11 h-11 rounded-xl flex items-center justify-center shrink-0',
+                    selected ? 'bg-purple-600 text-white shadow-md shadow-purple-500/30' : 'bg-[var(--surface-hover)] text-[var(--muted)]'
+                  )}
+                >
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-semibold text-sm">{loc.label}</div>
+                  <div className="text-xs text-[var(--muted)]">{loc.desc}</div>
+                </div>
+                {selected && <Check className="w-5 h-5 text-purple-500 shrink-0" />}
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       {/* Goal Selection */}
@@ -216,16 +274,16 @@ export default function PersonalizePage() {
                 key={g.id}
                 onClick={() => setFitnessGoal(g.id)}
                 className={cn(
-                  'w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-3.5 min-h-[72px]',
+                  'w-full text-left p-4 rounded-2xl border backdrop-blur-xl transition-all flex items-center gap-3.5 min-h-[72px]',
                   selected
-                    ? 'border-emerald-500 bg-emerald-500/10'
-                    : 'border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)]'
+                    ? 'border-purple-500 bg-purple-500/15 shadow-lg shadow-purple-500/10'
+                    : 'glass hover:bg-[var(--surface-hover)]'
                 )}
               >
                 <div
                   className={cn(
                     'w-11 h-11 rounded-xl flex items-center justify-center shrink-0',
-                    selected ? 'bg-emerald-500 text-white' : 'bg-[var(--surface-hover)] text-[var(--muted)]'
+                    selected ? 'bg-purple-600 text-white shadow-md shadow-purple-500/30' : 'bg-[var(--surface-hover)] text-[var(--muted)]'
                   )}
                 >
                   <Icon className="w-5 h-5" />
@@ -234,7 +292,7 @@ export default function PersonalizePage() {
                   <div className="font-semibold text-sm">{g.label}</div>
                   <div className="text-xs text-[var(--muted)]">{g.desc}</div>
                 </div>
-                {selected && <Check className="w-5 h-5 text-emerald-500 shrink-0" />}
+                {selected && <Check className="w-5 h-5 text-purple-500 shrink-0" />}
               </button>
             )
           })}
@@ -242,10 +300,10 @@ export default function PersonalizePage() {
       </div>
 
       {/* Workout Days per Week */}
-      <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-3">
+      <div className="p-4 rounded-2xl glass space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold">Workout Days / Week</h2>
-          <span className="text-xs font-semibold text-emerald-500">{activityDays} days</span>
+          <span className="text-xs font-semibold text-purple-500 dark:text-purple-400">{activityDays} days</span>
         </div>
         <div className="grid grid-cols-6 gap-2">
           {[2, 3, 4, 5, 6, 7].map((d) => (
@@ -254,10 +312,10 @@ export default function PersonalizePage() {
               key={d}
               onClick={() => setActivityDays(d)}
               className={cn(
-                'py-2.5 rounded-xl border font-bold text-sm min-h-[44px]',
+                'py-2.5 rounded-xl border font-bold text-sm min-h-[44px] transition-all',
                 activityDays === d
-                  ? 'border-emerald-500 bg-emerald-500/10 text-emerald-500'
-                  : 'border-[var(--border)] bg-[var(--bg)]'
+                  ? 'border-purple-500 bg-purple-500/20 text-purple-600 dark:text-purple-300 shadow-sm'
+                  : 'border-[var(--border)] bg-[var(--bg)]/60'
               )}
             >
               {d}d
@@ -273,7 +331,7 @@ export default function PersonalizePage() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-60 text-white font-semibold text-base flex items-center justify-center gap-2 min-h-[54px] shadow-sm"
+        className="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 disabled:opacity-60 text-white font-semibold text-base flex items-center justify-center gap-2 min-h-[54px] shadow-lg shadow-purple-500/25 transition-all"
       >
         {loading ? 'Generating Your Plan...' : 'Generate Personalized Plan'}
         <ArrowRight className="w-5 h-5" />

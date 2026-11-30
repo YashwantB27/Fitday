@@ -51,11 +51,11 @@ type PlayerStep =
 function CircularTimer({
   durationSec,
   remainingSec,
-  color = 'emerald',
+  color = 'purple',
 }: {
   durationSec: number
   remainingSec: number
-  color?: 'emerald' | 'amber'
+  color?: 'purple' | 'amber'
 }) {
   const radius = 110
   const circumference = 2 * Math.PI * radius
@@ -78,7 +78,7 @@ function CircularTimer({
           cy="128"
           r={radius}
           fill="none"
-          stroke={color === 'amber' ? '#F59E0B' : '#10B981'}
+          stroke={color === 'amber' ? '#F59E0B' : '#8B5CF6'}
           strokeWidth="12"
           strokeLinecap="round"
           strokeDasharray={circumference}
@@ -129,12 +129,12 @@ function TimedExerciseControls({
 
   return (
     <div className="space-y-6 w-full">
-      <CircularTimer durationSec={durationSec} remainingSec={timer.remainingSec} color="emerald" />
+      <CircularTimer durationSec={durationSec} remainingSec={timer.remainingSec} color="purple" />
       <div className="flex items-center justify-center gap-3">
         {timer.state === 'idle' && (
           <button
             onClick={timer.start}
-            className="px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-lg flex items-center gap-2 min-h-[56px]"
+            className="px-8 py-4 rounded-2xl bg-purple-500 hover:bg-purple-600 text-white font-semibold text-lg flex items-center gap-2 min-h-[56px]"
           >
             <Play className="w-5 h-5 fill-current" /> Start Timer
           </button>
@@ -151,13 +151,13 @@ function TimedExerciseControls({
           <>
             <button
               onClick={timer.resume}
-              className="px-7 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-lg flex items-center gap-2 min-h-[56px]"
+              className="px-7 py-4 rounded-2xl bg-purple-500 hover:bg-purple-600 text-white font-semibold text-lg flex items-center gap-2 min-h-[56px]"
             >
               <Play className="w-5 h-5 fill-current" /> Resume
             </button>
             <button
               onClick={() => onDone(Math.round(timer.elapsedSec))}
-              className="px-5 py-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] font-semibold min-h-[56px]"
+              className="px-5 py-4 rounded-2xl glass font-semibold min-h-[56px]"
             >
               Mark Done
             </button>
@@ -197,19 +197,19 @@ function RestScreen({
         <div className="flex justify-center gap-3">
           <button
             onClick={() => timer.adjust(-15)}
-            className="px-5 py-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] font-medium min-h-[48px]"
+            className="px-5 py-3 rounded-xl glass font-medium min-h-[48px]"
           >
             -15s
           </button>
           <button
             onClick={timer.state === 'paused' ? timer.resume : timer.pause}
-            className="px-5 py-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] font-medium min-h-[48px]"
+            className="px-5 py-3 rounded-xl glass font-medium min-h-[48px]"
           >
             {timer.state === 'paused' ? 'Resume' : 'Pause'}
           </button>
           <button
             onClick={() => timer.adjust(15)}
-            className="px-5 py-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] font-medium min-h-[48px]"
+            className="px-5 py-3 rounded-xl glass font-medium min-h-[48px]"
           >
             +15s
           </button>
@@ -376,7 +376,7 @@ export function WorkoutPlayer({
         )}
 
         {step.kind === 'FINISH' && (
-          <div className="text-xs font-medium text-emerald-500">Completed</div>
+          <div className="text-xs font-medium text-purple-500">Completed</div>
         )}
 
         <div className="w-11" />
@@ -387,7 +387,7 @@ export function WorkoutPlayer({
         {step.kind === 'EXERCISE' && (
           <div className="flex-1 flex flex-col justify-between items-center text-center">
             <div className="space-y-2 mt-2">
-              <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 capitalize">
+              <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-purple-500/15 text-purple-600 dark:text-purple-400 capitalize">
                 {items[step.itemIdx].exercise.muscleGroup}
               </span>
               <h1 className="text-3xl font-bold tracking-tight">
@@ -407,7 +407,7 @@ export function WorkoutPlayer({
                 />
               ) : (
                 <div className="space-y-3 py-8">
-                  <div className="text-7xl font-bold tabular-nums tracking-tight text-emerald-500">
+                  <div className="text-7xl font-bold tabular-nums tracking-tight text-purple-500">
                     {items[step.itemIdx].reps ?? 10}
                   </div>
                   <div className="text-lg font-medium text-[var(--muted)]">
@@ -426,7 +426,7 @@ export function WorkoutPlayer({
               {items[step.itemIdx].exercise.type === 'REPS' && (
                 <button
                   onClick={() => completeCurrentSet()}
-                  className="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-lg flex items-center justify-center gap-2 min-h-[56px] shadow-sm"
+                  className="w-full py-4 rounded-2xl bg-purple-500 hover:bg-purple-600 text-white font-semibold text-lg flex items-center justify-center gap-2 min-h-[56px] shadow-sm"
                 >
                   <Check className="w-5 h-5" /> Complete Set {step.setNum}
                 </button>
@@ -436,13 +436,13 @@ export function WorkoutPlayer({
                 <button
                   onClick={goPrevious}
                   disabled={step.itemIdx === 0 && step.setNum === 1}
-                  className="flex-1 py-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-sm font-medium disabled:opacity-40 flex items-center justify-center gap-1 min-h-[48px]"
+                  className="flex-1 py-3 rounded-xl glass text-sm font-medium disabled:opacity-40 flex items-center justify-center gap-1 min-h-[48px]"
                 >
                   <ChevronLeft className="w-4 h-4" /> Previous
                 </button>
                 <button
                   onClick={() => advanceFrom(step.itemIdx, step.setNum, true)}
-                  className="flex-1 py-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-sm font-medium flex items-center justify-center gap-1 min-h-[48px]"
+                  className="flex-1 py-3 rounded-xl glass text-sm font-medium flex items-center justify-center gap-1 min-h-[48px]"
                 >
                   Skip <SkipForward className="w-4 h-4" />
                 </button>
@@ -466,7 +466,7 @@ export function WorkoutPlayer({
             animate={{ opacity: 1, scale: 1 }}
             className="flex-1 flex flex-col items-center justify-center text-center space-y-6"
           >
-            <div className="w-20 h-20 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+            <div className="w-20 h-20 rounded-full bg-purple-500/15 text-purple-500 flex items-center justify-center">
               <Trophy className="w-10 h-10" />
             </div>
             <div>
@@ -475,11 +475,11 @@ export function WorkoutPlayer({
             </div>
 
             <div className="grid grid-cols-2 gap-3 w-full max-w-xs">
-              <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
+              <div className="p-4 rounded-2xl glass">
                 <div className="text-2xl font-bold tabular-nums">{setsCompleted}</div>
                 <div className="text-xs text-[var(--muted)]">Sets Done</div>
               </div>
-              <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
+              <div className="p-4 rounded-2xl glass">
                 <div className="text-2xl font-bold tabular-nums">
                   {formatClock(Math.max(1, Math.round((Date.now() - startedAt) / 1000)))}
                 </div>
@@ -496,8 +496,8 @@ export function WorkoutPlayer({
                     onClick={() => saveRatingAndClose(r)}
                     className={`w-12 h-12 rounded-xl border font-bold transition-all ${
                       rating === r
-                        ? 'bg-emerald-500 text-white border-emerald-500'
-                        : 'bg-[var(--surface)] border-[var(--border)] hover:border-emerald-500'
+                        ? 'bg-purple-500 text-white border-purple-500'
+                        : 'bg-[var(--surface)] border-[var(--border)] hover:border-purple-500'
                     }`}
                   >
                     {r}
@@ -508,7 +508,7 @@ export function WorkoutPlayer({
 
             <button
               onClick={onComplete}
-              className="w-full max-w-xs py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold min-h-[52px]"
+              className="w-full max-w-xs py-4 rounded-2xl bg-purple-500 hover:bg-purple-600 text-white font-semibold min-h-[52px]"
             >
               Done
             </button>
@@ -520,7 +520,7 @@ export function WorkoutPlayer({
       <AnimatePresence>
         {showExitConfirm && (
           <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 max-w-sm w-full space-y-4">
+            <div className="glass rounded-2xl p-5 max-w-sm w-full space-y-4">
               <h2 className="text-lg font-bold">Exit workout?</h2>
               <p className="text-sm text-[var(--muted)]">
                 Your completed sets are saved. You can resume anytime from the Today screen.
@@ -534,7 +534,7 @@ export function WorkoutPlayer({
                 </button>
                 <button
                   onClick={onClose}
-                  className="flex-1 py-3 rounded-xl bg-emerald-500 text-white font-semibold min-h-[48px]"
+                  className="flex-1 py-3 rounded-xl bg-purple-500 text-white font-semibold min-h-[48px]"
                 >
                   Save & Exit
                 </button>

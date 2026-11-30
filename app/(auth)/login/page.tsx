@@ -39,10 +39,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--bg)] text-[var(--fg)]">
-      <div className="max-w-md w-full p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-6 shadow-sm">
+    <div className="min-h-screen flex items-center justify-center p-4 text-[var(--fg)]">
+      <div className="max-w-md w-full p-6 rounded-3xl glass space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center mx-auto shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-violet-600 text-white flex items-center justify-center mx-auto shadow-lg shadow-purple-500/30">
             <Dumbbell className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">
@@ -132,7 +132,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-60 text-white font-semibold text-sm min-h-[50px] transition-colors"
+            className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 disabled:opacity-60 text-white font-semibold text-sm min-h-[50px] transition-all shadow-lg shadow-purple-500/25"
           >
             {loading
               ? mode === 'login'

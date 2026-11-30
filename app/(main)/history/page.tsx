@@ -87,24 +87,24 @@ export default function HistoryPage() {
 
       {/* Stat Cards */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
-          <div className="flex items-center gap-2 text-amber-500 text-xs font-semibold">
+        <div className="p-4 rounded-2xl glass">
+          <div className="flex items-center gap-2 text-fuchsia-500 dark:text-fuchsia-400 text-xs font-semibold">
             <Flame className="w-4 h-4 fill-current" /> Current Streak
           </div>
           <div className="text-3xl font-bold tabular-nums mt-1">{summary?.currentStreak ?? 0}d</div>
           <div className="text-xs text-[var(--muted)]">Best: {summary?.longestStreak ?? 0}d</div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
-          <div className="flex items-center gap-2 text-emerald-500 text-xs font-semibold">
+        <div className="p-4 rounded-2xl glass">
+          <div className="flex items-center gap-2 text-purple-500 dark:text-purple-400 text-xs font-semibold">
             <TrendingUp className="w-4 h-4" /> Weekly Rate
           </div>
           <div className="text-3xl font-bold tabular-nums mt-1">{summary?.weeklyCompletionPct ?? 0}%</div>
           <div className="text-xs text-[var(--muted)]">{summary?.totalSetsCompleted ?? 0} sets total</div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
-          <div className="flex items-center gap-2 text-emerald-500 text-xs font-semibold">
+        <div className="p-4 rounded-2xl glass">
+          <div className="flex items-center gap-2 text-purple-500 dark:text-purple-400 text-xs font-semibold">
             <Clock className="w-4 h-4" /> Active Time
           </div>
           <div className="text-2xl font-bold tabular-nums mt-1">
@@ -112,8 +112,8 @@ export default function HistoryPage() {
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
-          <div className="flex items-center gap-2 text-emerald-500 text-xs font-semibold">
+        <div className="p-4 rounded-2xl glass">
+          <div className="flex items-center gap-2 text-purple-500 dark:text-purple-400 text-xs font-semibold">
             <Award className="w-4 h-4" /> Workouts
           </div>
           <div className="text-2xl font-bold tabular-nums mt-1">{summary?.totalSessionsCompleted ?? 0}</div>
@@ -121,7 +121,7 @@ export default function HistoryPage() {
       </div>
 
       {/* 12-Week Calendar Heatmap */}
-      <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-3">
+      <div className="p-4 rounded-2xl glass space-y-3">
         <h2 className="text-sm font-semibold">Last 12 Weeks</h2>
         <div className="grid grid-cols-12 gap-1.5">
           {heatmapCells.map((cell) => {
@@ -133,12 +133,12 @@ export default function HistoryPage() {
                 className={cn(
                   'aspect-square rounded-md transition-colors',
                   count === 0
-                    ? 'bg-[var(--bg)] border border-[var(--border)]'
+                    ? 'bg-[var(--bg)]/60 border border-[var(--border)]'
                     : count < 5
-                    ? 'bg-emerald-500/40'
+                    ? 'bg-purple-500/40'
                     : count < 10
-                    ? 'bg-emerald-500/75'
-                    : 'bg-emerald-500'
+                    ? 'bg-purple-500/75'
+                    : 'bg-purple-500'
                 )}
               />
             )
@@ -147,12 +147,12 @@ export default function HistoryPage() {
       </div>
 
       {/* Per-Exercise Progress */}
-      <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-3">
+      <div className="p-4 rounded-2xl glass space-y-3">
         <h2 className="text-sm font-semibold">Exercise Progress</h2>
         <select
           value={selectedExId}
           onChange={(e) => setSelectedExId(e.target.value)}
-          className="w-full px-3 py-2.5 rounded-xl bg-[var(--bg)] border border-[var(--border)] text-sm"
+          className="w-full px-3 py-2.5 rounded-xl bg-[var(--bg)]/60 border border-[var(--border)] text-sm"
         >
           <option value="">Select an exercise...</option>
           {(exercisesData?.exercises ?? []).map((ex) => (
@@ -167,9 +167,9 @@ export default function HistoryPage() {
         {exProgress?.progress && exProgress.progress.length > 0 && (
           <div className="space-y-2 pt-1">
             {exProgress.progress.map((p) => (
-              <div key={p.date} className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-[var(--bg)]">
+              <div key={p.date} className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-[var(--bg)]/60 border border-[var(--border)]">
                 <span className="font-medium">{p.date}</span>
-                <span className="tabular-nums text-emerald-500 font-semibold">
+                <span className="tabular-nums text-purple-500 dark:text-purple-400 font-semibold">
                   {p.maxWeight > 0 ? `${p.maxWeight} max · ` : ''}
                   {p.totalReps > 0 ? `${p.totalReps} reps` : `${p.maxDuration}s`}
                 </span>

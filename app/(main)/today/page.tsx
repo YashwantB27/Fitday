@@ -127,19 +127,19 @@ export default function TodayPage() {
   if (!data?.hasPlan) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center text-center space-y-5 px-2">
-        <div className="w-16 h-16 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+        <div className="w-16 h-16 rounded-2xl bg-purple-500/15 text-purple-500 flex items-center justify-center shadow-lg shadow-purple-500/15">
           <Sparkles className="w-8 h-8" />
         </div>
         <div className="space-y-2 max-w-sm">
           <h1 className="text-2xl font-bold tracking-tight">Build Your FitDay Plan</h1>
           <p className="text-sm text-[var(--muted)]">
-            Tell us your height, weight, and fitness goal so we can create a personalized weekly workout schedule.
+            Tell us your height, weight, workout location (home or gym), and fitness goal for a personalized weekly schedule.
           </p>
         </div>
         <div className="w-full max-w-xs space-y-2.5 pt-2">
           <Link
             href="/personalize"
-            className="w-full py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm flex items-center justify-center gap-2 min-h-[52px] transition-colors shadow-sm"
+            className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white font-semibold text-sm flex items-center justify-center gap-2 min-h-[52px] transition-all shadow-lg shadow-purple-500/25"
           >
             Personalize My Plan
           </Link>
@@ -152,7 +152,7 @@ export default function TodayPage() {
               qc.invalidateQueries({ queryKey: ['today'] })
               qc.invalidateQueries({ queryKey: ['plan'] })
             }}
-            className="w-full py-3 px-5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--surface-hover)] text-sm font-medium min-h-[48px] transition-colors"
+            className="w-full py-3 px-5 rounded-2xl glass hover:bg-[var(--surface-hover)] text-sm font-medium min-h-[48px] transition-colors"
           >
             Quick Start (Balanced Template)
           </button>
@@ -211,7 +211,7 @@ export default function TodayPage() {
                   cy="24"
                   r="20"
                   fill="none"
-                  stroke="#10B981"
+                  stroke="#8B5CF6"
                   strokeWidth="4"
                   strokeLinecap="round"
                   strokeDasharray={2 * Math.PI * 20}
@@ -228,8 +228,8 @@ export default function TodayPage() {
 
       {/* Rest Day State */}
       {data.isRestDay ? (
-        <div className="p-8 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-center space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center mx-auto">
+        <div className="p-8 rounded-2xl glass text-center space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-fuchsia-500/15 text-fuchsia-500 flex items-center justify-center mx-auto">
             <Coffee className="w-7 h-7" />
           </div>
           <div>
@@ -246,12 +246,12 @@ export default function TodayPage() {
           </Link>
         </div>
       ) : totalItems === 0 ? (
-        <div className="p-8 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-center space-y-4">
+        <div className="p-8 rounded-2xl glass text-center space-y-4">
           <h2 className="text-lg font-bold">No exercises scheduled today</h2>
           <p className="text-sm text-[var(--muted)]">Add exercises to today&apos;s plan to get started.</p>
           <Link
             href="/plan"
-            className="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-emerald-500 text-white font-semibold min-h-[48px]"
+            className="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 text-white font-semibold min-h-[48px]"
           >
             Edit Plan
           </Link>
@@ -263,10 +263,10 @@ export default function TodayPage() {
             <button
               onClick={() => setPlayerOpen(true)}
               className={cn(
-                'w-full py-4 px-5 rounded-2xl font-semibold text-base flex items-center justify-center gap-2.5 shadow-md transition-all min-h-[56px]',
+                'w-full py-4 px-5 rounded-2xl font-semibold text-base flex items-center justify-center gap-2.5 shadow-lg transition-all min-h-[56px]',
                 allDone
-                  ? 'bg-[var(--surface)] border border-emerald-500/50 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-emerald-500 hover:bg-emerald-600 text-white'
+                  ? 'glass border-purple-500/50 text-purple-600 dark:text-purple-300'
+                  : 'bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white shadow-purple-500/25'
               )}
             >
               {allDone ? (
@@ -291,14 +291,14 @@ export default function TodayPage() {
               <motion.div
                 key={item.id}
                 layout
-                className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-3"
+                className="p-4 rounded-2xl glass space-y-3"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="font-semibold text-base">{item.exercise.name}</h3>
                       {item.exercise.type === 'TIMED' && (
-                        <Timer className="w-4 h-4 text-emerald-500" aria-label="Timed exercise" />
+                        <Timer className="w-4 h-4 text-purple-500" aria-label="Timed exercise" />
                       )}
                     </div>
                     <p className="text-xs text-[var(--muted)] mt-0.5">
@@ -314,7 +314,7 @@ export default function TodayPage() {
                   {item.exercise.type === 'TIMED' && (
                     <button
                       onClick={() => setQuickTimerItem(item)}
-                      className="px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center gap-1.5 min-h-[40px]"
+                      className="px-3 py-2 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-300 text-xs font-semibold flex items-center gap-1.5 min-h-[40px]"
                     >
                       <Play className="w-3.5 h-3.5 fill-current" /> Start
                     </button>
@@ -334,8 +334,8 @@ export default function TodayPage() {
                         className={cn(
                           'min-w-[48px] min-h-[48px] px-3 rounded-xl border font-semibold text-sm flex items-center justify-center gap-1.5 transition-all',
                           done
-                            ? 'bg-emerald-500 border-emerald-500 text-white'
-                            : 'bg-[var(--bg)] border-[var(--border)] text-[var(--muted)] hover:border-emerald-500'
+                            ? 'bg-purple-600 border-purple-500 text-white shadow-sm shadow-purple-500/25'
+                            : 'bg-[var(--bg)]/60 border-[var(--border)] text-[var(--muted)] hover:border-purple-500'
                         )}
                       >
                         {done ? <Check className="w-4 h-4" /> : <span>S{setNum}</span>}
@@ -363,18 +363,18 @@ export default function TodayPage() {
                   {completedItems.map((item) => (
                     <div
                       key={item.id}
-                      className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-2"
+                      className="p-4 rounded-2xl glass space-y-2"
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-medium line-through">{item.exercise.name}</span>
-                        <Check className="w-4 h-4 text-emerald-500" />
+                        <Check className="w-4 h-4 text-purple-500" />
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {Array.from({ length: item.sets }, (_, i) => i + 1).map((setNum) => (
                           <button
                             key={setNum}
                             onClick={() => toggleSet(item, setNum, true)}
-                            className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center justify-center"
+                            className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-purple-500/20 text-purple-600 dark:text-purple-300 text-xs font-semibold flex items-center justify-center"
                           >
                             <Check className="w-3.5 h-3.5" />
                           </button>
