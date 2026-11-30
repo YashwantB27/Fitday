@@ -65,3 +65,4 @@ export async function DELETE(
   await prisma.plan.delete({ where: { id } })
   return NextResponse.json({ ok: true })
 }
+

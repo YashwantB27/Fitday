@@ -57,3 +57,4 @@ export async function DELETE(
   await prisma.exercise.delete({ where: { id } })
   return NextResponse.json({ ok: true })
 }
+

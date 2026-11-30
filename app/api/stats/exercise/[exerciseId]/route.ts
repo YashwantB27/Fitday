@@ -33,3 +33,4 @@ export async function GET(
 
   return NextResponse.json({ progress: Array.from(byDate.values()) })
 }
+

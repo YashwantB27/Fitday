@@ -69,3 +69,4 @@ export async function POST(request: Request) {
 
   return NextResponse.json({ exercise }, { status: 201 })
 }
+

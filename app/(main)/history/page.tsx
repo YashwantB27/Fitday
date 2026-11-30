@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Award, Clock, Flame, TrendingUp } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
@@ -22,24 +22,34 @@ interface CalendarDay {
 }
 
 export default function HistoryPage() {
-  const tz = typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'UTC'
-  const todayStr = getLocalDateString(new Date(), tz)
+  const [tz, setTz] = useState('UTC')
+  const [todayStr, setTodayStr] = useState('')
   const [selectedExId, setSelectedExId] = useState('')
 
+  useEffect(() => {
+    const resolvedTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+    setTz(resolvedTz)
+    setTodayStr(getLocalDateString(new Date(), resolvedTz))
+  }, [])
+
   const { data: summary, isLoading } = useQuery<SummaryStats>({
-    queryKey: ['stats', 'summary'],
+    queryKey: ['stats', 'summary', tz],
     queryFn: () => apiFetch(`/api/stats/summary?tz=${encodeURIComponent(tz)}`),
+    enabled: !!todayStr,
   })
 
   // Last 84 days (12 weeks)
-  const fromDate = (() => {
-    const [y, m, d] = todayStr.split('-').map(Number)
-    return new Date(Date.UTC(y, m - 1, d - 83)).toISOString().slice(0, 10)
-  })()
+  const fromDate = todayStr
+    ? (() => {
+        const [y, m, d] = todayStr.split('-').map(Number)
+        return new Date(Date.UTC(y, m - 1, d - 83)).toISOString().slice(0, 10)
+      })()
+    : ''
 
   const { data: calendar } = useQuery<{ days: CalendarDay[] }>({
     queryKey: ['stats', 'calendar', fromDate, todayStr],
     queryFn: () => apiFetch(`/api/stats/calendar?from=${fromDate}&to=${todayStr}`),
+    enabled: !!todayStr && !!fromDate,
   })
 
   const { data: exercisesData } = useQuery<{ exercises: { id: string; name: string }[] }>({
@@ -56,13 +66,15 @@ export default function HistoryPage() {
   })
 
   const dayMap = new Map((calendar?.days ?? []).map((d) => [d.date, d]))
-  const heatmapCells = Array.from({ length: 84 }, (_, idx) => {
-    const [y, m, d] = todayStr.split('-').map(Number)
-    const dt = new Date(Date.UTC(y, m - 1, d - (83 - idx))).toISOString().slice(0, 10)
-    return { date: dt, entry: dayMap.get(dt) }
-  })
+  const heatmapCells = todayStr
+    ? Array.from({ length: 84 }, (_, idx) => {
+        const [y, m, d] = todayStr.split('-').map(Number)
+        const dt = new Date(Date.UTC(y, m - 1, d - (83 - idx))).toISOString().slice(0, 10)
+        return { date: dt, entry: dayMap.get(dt) }
+      })
+    : []
 
-  if (isLoading) {
+  if (!todayStr || isLoading) {
     return <div className="h-64 rounded-2xl bg-[var(--surface)] animate-pulse" />
   }
 
@@ -169,3 +181,4 @@ export default function HistoryPage() {
     </div>
   )
 }
+

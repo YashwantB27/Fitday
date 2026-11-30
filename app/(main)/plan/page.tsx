@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   DndContext,
@@ -115,7 +115,10 @@ function SortableItem({
 
 export default function PlanPage() {
   const qc = useQueryClient()
-  const [selectedWeekday, setSelectedWeekday] = useState(() => new Date().getDay())
+  const [selectedWeekday, setSelectedWeekday] = useState(1)
+  useEffect(() => {
+    setSelectedWeekday(new Date().getDay())
+  }, [])
   const [libraryOpen, setLibraryOpen] = useState(false)
   const [searchQ, setSearchQ] = useState('')
   const [muscleFilter, setMuscleFilter] = useState('all')
@@ -609,3 +612,4 @@ export default function PlanPage() {
     </div>
   )
 }
+

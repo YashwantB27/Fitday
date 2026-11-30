@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import { Check, ChevronDown, ChevronRight, Coffee, Flame, Play, Timer } from 'lucide-react'
@@ -33,12 +33,21 @@ export default function TodayPage() {
   const [doneCollapsed, setDoneCollapsed] = useState(true)
   const [quickTimerItem, setQuickTimerItem] = useState<PlayerPlanItem | null>(null)
 
-  const tz = typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'UTC'
-  const localDate = getLocalDateString(new Date(), tz)
+  const [tz, setTz] = useState('UTC')
+  const [localDate, setLocalDate] = useState('')
+  const [greeting, setGreeting] = useState('Welcome')
+
+  useEffect(() => {
+    const resolvedTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+    setTz(resolvedTz)
+    setLocalDate(getLocalDateString(new Date(), resolvedTz))
+    setGreeting(getGreeting())
+  }, [])
 
   const { data, isLoading, error } = useQuery<TodayResponse>({
     queryKey: ['today', localDate],
     queryFn: () => apiFetch(`/api/today?date=${localDate}&tz=${encodeURIComponent(tz)}`),
+    enabled: !!localDate,
   })
 
   const { data: stats } = useQuery<{ currentStreak: number }>({
@@ -98,7 +107,7 @@ export default function TodayPage() {
     qc.invalidateQueries({ queryKey: ['stats', 'summary'] })
   }
 
-  if (isLoading) {
+  if (!localDate || isLoading) {
     return (
       <div className="space-y-4 animate-pulse">
         <div className="h-16 rounded-2xl bg-[var(--surface)]" />
@@ -157,7 +166,7 @@ export default function TodayPage() {
       <header className="flex items-center justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-[var(--muted)] uppercase tracking-wider">{formattedDate}</p>
-          <h1 className="text-2xl font-bold tracking-tight">{getGreeting()}</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{greeting}</h1>
         </div>
 
         <div className="flex items-center gap-3">
@@ -399,3 +408,4 @@ export default function TodayPage() {
     </div>
   )
 }
+

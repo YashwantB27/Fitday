@@ -78,3 +78,4 @@ export async function PUT(
 
   return NextResponse.json({ day: updated })
 }
+
