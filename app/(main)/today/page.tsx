@@ -1,0 +1,401 @@
+'use client'
+
+import { useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { motion } from 'framer-motion'
+import { Check, ChevronDown, ChevronRight, Coffee, Flame, Play, Timer } from 'lucide-react'
+import { apiFetch, queueOrFetchSetLog } from '@/lib/api'
+import { cn, formatDuration, getGreeting, getLocalDateString } from '@/lib/utils'
+import { OnboardingFlow } from '@/components/today/OnboardingFlow'
+import { PlayerPlanItem, PlayerSetLog, WorkoutPlayer } from '@/components/player/WorkoutPlayer'
+import Link from 'next/link'
+
+interface TodayResponse {
+  date: string
+  weekday: number
+  hasPlan: boolean
+  planId: string | null
+  planName: string | null
+  isRestDay: boolean
+  planDayId: string | null
+  items: PlayerPlanItem[]
+  session: {
+    id: string
+    status: 'IN_PROGRESS' | 'COMPLETED' | 'ABANDONED'
+    setLogs: PlayerSetLog[]
+    totalActiveSec: number
+  } | null
+}
+
+export default function TodayPage() {
+  const qc = useQueryClient()
+  const [playerOpen, setPlayerOpen] = useState(false)
+  const [doneCollapsed, setDoneCollapsed] = useState(true)
+  const [quickTimerItem, setQuickTimerItem] = useState<PlayerPlanItem | null>(null)
+
+  const tz = typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'UTC'
+  const localDate = getLocalDateString(new Date(), tz)
+
+  const { data, isLoading, error } = useQuery<TodayResponse>({
+    queryKey: ['today', localDate],
+    queryFn: () => apiFetch(`/api/today?date=${localDate}&tz=${encodeURIComponent(tz)}`),
+  })
+
+  const { data: stats } = useQuery<{ currentStreak: number }>({
+    queryKey: ['stats', 'summary'],
+    queryFn: () => apiFetch(`/api/stats/summary?tz=${encodeURIComponent(tz)}`),
+  })
+
+  const { data: settingsData } = useQuery<{ settings: { units: 'kg' | 'lb' } }>({
+    queryKey: ['settings'],
+    queryFn: () => apiFetch('/api/settings'),
+  })
+  const units = settingsData?.settings?.units ?? 'kg'
+
+  const toggleSet = async (item: PlayerPlanItem, setNumber: number, currentlyDone: boolean) => {
+    if (!data) return
+    const nextDone = !currentlyDone
+
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate(20)
+    }
+
+    // Optimistic update
+    qc.setQueryData<TodayResponse>(['today', localDate], (old) => {
+      if (!old) return old
+      const logs = [...(old.session?.setLogs ?? [])]
+      const idx = logs.findIndex((l) => l.planItemId === item.id && l.setNumber === setNumber)
+      if (idx >= 0) {
+        logs[idx] = { ...logs[idx], completed: nextDone }
+      } else {
+        logs.push({ planItemId: item.id, setNumber, completed: nextDone })
+      }
+      return {
+        ...old,
+        session: {
+          id: old.session?.id ?? 'optimistic',
+          status: old.session?.status ?? 'IN_PROGRESS',
+          totalActiveSec: old.session?.totalActiveSec ?? 0,
+          setLogs: logs,
+        },
+      }
+    })
+
+    await queueOrFetchSetLog({
+      sessionId: data.session?.id === 'optimistic' ? null : data.session?.id,
+      date: data.date,
+      planDayId: data.planDayId,
+      planItemId: item.id,
+      exerciseId: item.exerciseId,
+      setNumber,
+      completed: nextDone,
+      repsDone: item.reps,
+      weightUsed: item.weight,
+      durationDoneSec: item.durationSec,
+    })
+
+    qc.invalidateQueries({ queryKey: ['today', localDate] })
+    qc.invalidateQueries({ queryKey: ['stats', 'summary'] })
+  }
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4 animate-pulse">
+        <div className="h-16 rounded-2xl bg-[var(--surface)]" />
+        <div className="h-24 rounded-2xl bg-[var(--surface)]" />
+        <div className="h-24 rounded-2xl bg-[var(--surface)]" />
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="p-6 rounded-2xl bg-red-500/10 text-red-500 text-sm">
+        Failed to load today&apos;s workout. Please refresh.
+      </div>
+    )
+  }
+
+  if (!data?.hasPlan) {
+    return (
+      <OnboardingFlow
+        onComplete={() => {
+          qc.invalidateQueries({ queryKey: ['today'] })
+          qc.invalidateQueries({ queryKey: ['plan'] })
+        }}
+      />
+    )
+  }
+
+  const setLogs = data.session?.setLogs ?? []
+  const isSetDone = (itemId: string, setNum: number) =>
+    setLogs.some((l) => l.planItemId === itemId && l.setNumber === setNum && l.completed)
+
+  const totalItems = data.items.length
+  const completedItems = data.items.filter((item) => {
+    for (let s = 1; s <= item.sets; s++) {
+      if (!isSetDone(item.id, s)) return false
+    }
+    return item.sets > 0
+  })
+  const pendingItems = data.items.filter((item) => !completedItems.includes(item))
+
+  const doneCount = completedItems.length
+  const progressPct = totalItems > 0 ? Math.round((doneCount / totalItems) * 100) : 0
+  const hasStarted = setLogs.some((l) => l.completed) || data.session?.status === 'IN_PROGRESS'
+  const allDone = data.session?.status === 'COMPLETED' || (totalItems > 0 && doneCount === totalItems)
+
+  const formattedDate = new Date(`${data.date}T12:00:00`).toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+  })
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <header className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-medium text-[var(--muted)] uppercase tracking-wider">{formattedDate}</p>
+          <h1 className="text-2xl font-bold tracking-tight">{getGreeting()}</h1>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {/* Streak Pill */}
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold text-sm">
+            <Flame className="w-4 h-4 fill-current" />
+            <span className="tabular-nums">{stats?.currentStreak ?? 0}</span>
+          </div>
+
+          {/* Mini Progress Ring */}
+          {!data.isRestDay && totalItems > 0 && (
+            <div className="relative w-12 h-12 flex items-center justify-center">
+              <svg className="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="20" fill="none" stroke="var(--border)" strokeWidth="4" />
+                <circle
+                  cx="24"
+                  cy="24"
+                  r="20"
+                  fill="none"
+                  stroke="#10B981"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeDasharray={2 * Math.PI * 20}
+                  strokeDashoffset={2 * Math.PI * 20 * (1 - progressPct / 100)}
+                />
+              </svg>
+              <span className="absolute text-[11px] font-bold tabular-nums">
+                {doneCount}/{totalItems}
+              </span>
+            </div>
+          )}
+        </div>
+      </header>
+
+      {/* Rest Day State */}
+      {data.isRestDay ? (
+        <div className="p-8 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-center space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center mx-auto">
+            <Coffee className="w-7 h-7" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold">Rest day</h2>
+            <p className="text-sm text-[var(--muted)] mt-1">
+              Recovery is part of the plan. Your streak stays intact!
+            </p>
+          </div>
+          <Link
+            href="/plan"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[var(--surface-hover)] text-sm font-medium min-h-[48px]"
+          >
+            View Weekly Plan
+          </Link>
+        </div>
+      ) : totalItems === 0 ? (
+        <div className="p-8 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-center space-y-4">
+          <h2 className="text-lg font-bold">No exercises scheduled today</h2>
+          <p className="text-sm text-[var(--muted)]">Add exercises to today&apos;s plan to get started.</p>
+          <Link
+            href="/plan"
+            className="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-emerald-500 text-white font-semibold min-h-[48px]"
+          >
+            Edit Plan
+          </Link>
+        </div>
+      ) : (
+        <>
+          {/* Primary CTA */}
+          <div className="sticky top-3 z-20">
+            <button
+              onClick={() => setPlayerOpen(true)}
+              className={cn(
+                'w-full py-4 px-5 rounded-2xl font-semibold text-base flex items-center justify-center gap-2.5 shadow-md transition-all min-h-[56px]',
+                allDone
+                  ? 'bg-[var(--surface)] border border-emerald-500/50 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-emerald-500 hover:bg-emerald-600 text-white'
+              )}
+            >
+              {allDone ? (
+                <>
+                  <Check className="w-5 h-5" /> Workout Complete · Review
+                </>
+              ) : hasStarted ? (
+                <>
+                  <Play className="w-5 h-5 fill-current" /> Resume Workout ({doneCount} of {totalItems} done)
+                </>
+              ) : (
+                <>
+                  <Play className="w-5 h-5 fill-current" /> Start Workout ({totalItems} exercises)
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Pending Exercises */}
+          <div className="space-y-3">
+            {pendingItems.map((item) => (
+              <motion.div
+                key={item.id}
+                layout
+                className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-3"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-semibold text-base">{item.exercise.name}</h3>
+                      {item.exercise.type === 'TIMED' && (
+                        <Timer className="w-4 h-4 text-emerald-500" aria-label="Timed exercise" />
+                      )}
+                    </div>
+                    <p className="text-xs text-[var(--muted)] mt-0.5">
+                      {item.sets} sets ×{' '}
+                      {item.exercise.type === 'TIMED'
+                        ? formatDuration(item.durationSec ?? 30)
+                        : `${item.reps ?? 10} reps${item.weight ? ` @ ${item.weight}${units}` : ''}`}
+                    </p>
+                    {item.notes && (
+                      <p className="text-xs text-[var(--muted)] italic mt-1">{item.notes}</p>
+                    )}
+                  </div>
+                  {item.exercise.type === 'TIMED' && (
+                    <button
+                      onClick={() => setQuickTimerItem(item)}
+                      className="px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center gap-1.5 min-h-[40px]"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" /> Start
+                    </button>
+                  )}
+                </div>
+
+                {/* Set Checkboxes */}
+                <div className="flex flex-wrap gap-2">
+                  {Array.from({ length: item.sets }, (_, i) => i + 1).map((setNum) => {
+                    const done = isSetDone(item.id, setNum)
+                    return (
+                      <button
+                        key={setNum}
+                        onClick={() => toggleSet(item, setNum, done)}
+                        aria-label={`Set ${setNum} for ${item.exercise.name}`}
+                        aria-pressed={done}
+                        className={cn(
+                          'min-w-[48px] min-h-[48px] px-3 rounded-xl border font-semibold text-sm flex items-center justify-center gap-1.5 transition-all',
+                          done
+                            ? 'bg-emerald-500 border-emerald-500 text-white'
+                            : 'bg-[var(--bg)] border-[var(--border)] text-[var(--muted)] hover:border-emerald-500'
+                        )}
+                      >
+                        {done ? <Check className="w-4 h-4" /> : <span>S{setNum}</span>}
+                      </button>
+                    )
+                  })}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Completed Section */}
+          {completedItems.length > 0 && (
+            <div className="space-y-2 pt-2">
+              <button
+                onClick={() => setDoneCollapsed(!doneCollapsed)}
+                className="flex items-center gap-2 text-sm font-medium text-[var(--muted)] hover:text-[var(--fg)] py-2 min-h-[44px]"
+              >
+                {doneCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                Done ({completedItems.length})
+              </button>
+
+              {!doneCollapsed && (
+                <div className="space-y-2.5 opacity-70">
+                  {completedItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-2"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium line-through">{item.exercise.name}</span>
+                        <Check className="w-4 h-4 text-emerald-500" />
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {Array.from({ length: item.sets }, (_, i) => i + 1).map((setNum) => (
+                          <button
+                            key={setNum}
+                            onClick={() => toggleSet(item, setNum, true)}
+                            className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center justify-center"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Guided Workout Player */}
+      {playerOpen && data && (
+        <WorkoutPlayer
+          date={data.date}
+          sessionId={data.session?.id ?? null}
+          planDayId={data.planDayId}
+          items={data.items}
+          initialSetLogs={setLogs}
+          units={units}
+          onClose={() => {
+            setPlayerOpen(false)
+            qc.invalidateQueries({ queryKey: ['today'] })
+          }}
+          onComplete={() => {
+            setPlayerOpen(false)
+            qc.invalidateQueries({ queryKey: ['today'] })
+            qc.invalidateQueries({ queryKey: ['stats'] })
+          }}
+        />
+      )}
+
+      {/* Quick Timer Modal for single timed exercise */}
+      {quickTimerItem && (
+        <WorkoutPlayer
+          date={data.date}
+          sessionId={data.session?.id ?? null}
+          planDayId={data.planDayId}
+          items={[quickTimerItem]}
+          initialSetLogs={setLogs.filter((l) => l.planItemId === quickTimerItem.id)}
+          units={units}
+          onClose={() => {
+            setQuickTimerItem(null)
+            qc.invalidateQueries({ queryKey: ['today'] })
+          }}
+          onComplete={() => {
+            setQuickTimerItem(null)
+            qc.invalidateQueries({ queryKey: ['today'] })
+            qc.invalidateQueries({ queryKey: ['stats'] })
+          }}
+        />
+      )}
+    </div>
+  )
+}

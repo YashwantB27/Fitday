@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-hover: #F1F5F9;
+  --fg: #0F172A;
+  --muted: #64748B;
+  --border: #E2E8F0;
+  --primary: #10B981;
+  --accent: #F59E0B;
+  --danger: #EF4444;
+}
+
+.dark {
+  --bg: #0B0F14;
+  --surface: #121821;
+  --surface-hover: #1A222E;
+  --fg: #F8FAFC;
+  --muted: #94A3B8;
+  --border: #1E293B;
+  --primary: #10B981;
+  --accent: #F59E0B;
+  --danger: #EF4444;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
