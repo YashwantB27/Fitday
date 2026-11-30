@@ -1,0 +1,184 @@
+// Prisma schema for FitDay
+// Switch DATABASE_URL to postgres:// for production
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String?  @unique
+  name         String?
+  image        String?
+  passwordHash String?
+  heightCm     Float?
+  weightKg     Float?
+  age          Int?
+  gender       String?
+  fitnessGoal     String?  // 'gain' | 'lose' | 'balanced'
+  workoutLocation String?  @default("home") // 'home' | 'gym'
+  activityDays    Int?     @default(3)
+  createdAt    DateTime @default(now())
+  settings     String   @default("{}")  // JSON stored as string for SQLite
+  
+  // Auth.js relations
+  accounts  Account[]
+  sessions  Session[]
+  
+  plans           Plan[]
+  workoutSessions WorkoutSession[]
+  customExercises Exercise[]       @relation("CustomExercises")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Exercise {
+  id                 String       @id @default(cuid())
+  name               String
+  muscleGroup        String       // e.g. "chest", "back", "legs", "shoulders", "arms", "core", "cardio"
+  type               ExerciseType @default(REPS)
+  defaultSets        Int          @default(3)
+  defaultReps        Int?         @default(10)
+  defaultDurationSec Int?
+  defaultRestSec     Int          @default(60)
+  instructions       String?
+  isCustom           Boolean      @default(false)
+  ownerId            String?      // null = prebuilt library
+  
+  owner     User?      @relation("CustomExercises", fields: [ownerId], references: [id])
+  planItems PlanItem[]
+  setLogs   SetLog[]
+}
+
+enum ExerciseType {
+  REPS
+  TIMED
+}
+
+model Plan {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  
+  user User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  days PlanDay[]
+}
+
+model PlanDay {
+  id        String  @id @default(cuid())
+  planId    String
+  weekday   Int     // 0=Sun, 1=Mon, ... 6=Sat
+  isRestDay Boolean @default(false)
+  
+  plan  Plan       @relation(fields: [planId], references: [id], onDelete: Cascade)
+  items PlanItem[]
+  workoutSessions WorkoutSession[]
+  
+  @@unique([planId, weekday])
+}
+
+model PlanItem {
+  id          String  @id @default(cuid())
+  planDayId   String
+  exerciseId  String
+  order       Int
+  sets        Int     @default(3)
+  reps        Int?
+  weight      Float?
+  durationSec Int?
+  restSec     Int     @default(60)
+  notes       String?
+  
+  planDay  PlanDay  @relation(fields: [planDayId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id])
+  setLogs  SetLog[]
+  
+  @@index([planDayId, order])
+}
+
+model WorkoutSession {
+  id             String        @id @default(cuid())
+  userId         String
+  date           String        // YYYY-MM-DD in user's timezone
+  planDayId      String?
+  startedAt      DateTime      @default(now())
+  endedAt        DateTime?
+  status         SessionStatus @default(IN_PROGRESS)
+  rating         Int?          // 1-5
+  totalActiveSec Int           @default(0)
+  
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planDay PlanDay? @relation(fields: [planDayId], references: [id])
+  setLogs SetLog[]
+  
+  @@index([userId, date])
+  @@unique([userId, date]) // one session per user per day
+}
+
+enum SessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+model SetLog {
+  id            String   @id @default(cuid())
+  sessionId     String
+  planItemId    String
+  exerciseId    String
+  setNumber     Int
+  completed     Boolean  @default(false)
+  repsDone      Int?
+  weightUsed    Float?
+  durationDoneSec Int?
+  completedAt   DateTime?
+  clientId      String?  @unique // for idempotent sync
+  
+  session  WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  planItem PlanItem       @relation(fields: [planItemId], references: [id])
+  exercise Exercise       @relation(fields: [exerciseId], references: [id])
+  
+  @@index([sessionId])
+  @@unique([sessionId, planItemId, setNumber])
+}
+
