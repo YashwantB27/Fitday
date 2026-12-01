@@ -89,6 +89,7 @@ const PATTERN_CUES: Record<MovementPattern, { phase1: string; phase2: string; st
   },
 }
 
+/** Realistic articulated SVG athlete with joint-level biomechanics & equipment props */
 function AnimatedFigure({
   pattern,
   playing,
@@ -102,156 +103,339 @@ function AnimatedFigure({
   const repeat = playing ? Infinity : 0
 
   return (
-    <svg viewBox="0 0 240 160" className="w-full h-44 select-none">
-      {/* Floor line */}
-      <line x1="20" y1="140" x2="220" y2="140" stroke="var(--border)" strokeWidth="2" strokeLinecap="round" />
-
-      {/* Ambient glow */}
+    <svg viewBox="0 0 260 170" className="w-full h-48 select-none">
       <defs>
         <radialGradient id="demoGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.35" />
+          <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.38" />
           <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0" />
         </radialGradient>
+        <radialGradient id="musclePulse" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#E879F9" stopOpacity="0.7" />
+          <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="torsoGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#A855F7" />
+          <stop offset="100%" stopColor="#6D28D9" />
+        </linearGradient>
+        <linearGradient id="limbGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#C4B5FD" />
+          <stop offset="100%" stopColor="#7C3AED" />
+        </linearGradient>
       </defs>
-      <circle cx="120" cy="85" r="65" fill="url(#demoGlow)" />
 
+      {/* Floor & subtle perspective grid */}
+      <ellipse cx="130" cy="148" rx="88" ry="8" fill="rgba(139,92,246,0.12)" />
+      <line x1="22" y1="146" x2="238" y2="146" stroke="var(--border)" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="130" cy="88" r="72" fill="url(#demoGlow)" />
+
+      {/* PUSH-UP: articulated elbow bend & plank body */}
       {pattern === 'pushup' && (
-        <motion.g
-          animate={playing ? { y: [0, 16, 0] } : { y: 0 }}
-          transition={{ duration: dur, repeat, ease: 'easeInOut' }}
-        >
-          {/* Body in plank */}
-          <line x1="65" y1="115" x2="155" y2="105" stroke="#8B5CF6" strokeWidth="7" strokeLinecap="round" />
-          {/* Head */}
-          <circle cx="168" cy="100" r="10" fill="#C084FC" />
-          {/* Arms */}
-          <line x1="152" y1="108" x2="155" y2="138" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-          {/* Legs */}
-          <line x1="65" y1="115" x2="45" y2="138" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-        </motion.g>
+        <g>
+          {/* Exercise mat */}
+          <rect x="34" y="142" width="190" height="5" rx="2.5" fill="rgba(139,92,246,0.28)" />
+          {/* Fixed feet/toes */}
+          <circle cx="52" cy="139" r="4.5" fill="#DDD6FE" />
+          {/* Articulated body pivoting from toes (52, 139) */}
+          <motion.g
+            animate={playing ? { rotate: [0, 12, 0] } : { rotate: 0 }}
+            transition={{ duration: dur, repeat, ease: 'easeInOut' }}
+            style={{ originX: '52px', originY: '139px' }}
+          >
+            {/* Legs */}
+            <line x1="54" y1="138" x2="108" y2="118" stroke="url(#limbGrad)" strokeWidth="9" strokeLinecap="round" />
+            {/* Pelvis/Core */}
+            <rect x="104" y="102" width="60" height="16" rx="8" transform="rotate(-17 104 102)" fill="url(#torsoGrad)" />
+            {/* Working chest/tricep glow */}
+            <motion.circle
+              cx="154"
+              cy="98"
+              r="18"
+              fill="url(#musclePulse)"
+              animate={playing ? { opacity: [0.3, 0.9, 0.3], scale: [0.9, 1.15, 0.9] } : {}}
+              transition={{ duration: dur, repeat }}
+            />
+            {/* Head */}
+            <circle cx="176" cy="86" r="10.5" fill="#EDE9FE" />
+            <circle cx="180" cy="85" r="1.5" fill="#4C1D95" />
+          </motion.g>
+          {/* Articulated Arm (shoulder -> elbow -> planted hand) */}
+          <motion.line
+            x1="160"
+            y1="97"
+            x2="150"
+            y2="120"
+            stroke="#C4B5FD"
+            strokeWidth="7"
+            strokeLinecap="round"
+            animate={playing ? { y1: [97, 118, 97], x2: [152, 138, 152], y2: [120, 127, 120] } : {}}
+            transition={{ duration: dur, repeat, ease: 'easeInOut' }}
+          />
+          <motion.line
+            x1="152"
+            y1="120"
+            x2="162"
+            y2="142"
+            stroke="#A78BFA"
+            strokeWidth="6.5"
+            strokeLinecap="round"
+            animate={playing ? { x1: [152, 138, 152], y1: [120, 127, 120] } : {}}
+            transition={{ duration: dur, repeat, ease: 'easeInOut' }}
+          />
+          <ellipse cx="164" cy="143" rx="6" ry="3" fill="#EDE9FE" />
+        </g>
       )}
 
+      {/* PLANK: isometric core pulse & breathing waves */}
       {pattern === 'plank' && (
-        <motion.g
-          animate={playing ? { scale: [1, 1.02, 1] } : { scale: 1 }}
-          transition={{ duration: 2, repeat, ease: 'easeInOut' }}
-          style={{ originX: '120px', originY: '115px' }}
-        >
-          <line x1="55" y1="112" x2="162" y2="108" stroke="#8B5CF6" strokeWidth="7" strokeLinecap="round" />
-          <circle cx="174" cy="103" r="10" fill="#C084FC" />
-          <line x1="158" y1="110" x2="158" y2="138" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-          <line x1="158" y1="138" x2="172" y2="138" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-          <line x1="55" y1="112" x2="45" y2="138" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-        </motion.g>
+        <g>
+          <rect x="34" y="142" width="190" height="5" rx="2.5" fill="rgba(139,92,246,0.28)" />
+          <motion.g
+            animate={playing ? { y: [0, -2, 0] } : { y: 0 }}
+            transition={{ duration: 2.2, repeat, ease: 'easeInOut' }}
+          >
+            {/* Legs */}
+            <line x1="56" y1="138" x2="108" y2="115" stroke="url(#limbGrad)" strokeWidth="9" strokeLinecap="round" />
+            <circle cx="54" cy="139" r="4.5" fill="#DDD6FE" />
+            {/* Torso */}
+            <rect x="104" y="102" width="64" height="16" rx="8" transform="rotate(-6 104 102)" fill="url(#torsoGrad)" />
+            {/* Core isometric pulse */}
+            <motion.ellipse
+              cx="132"
+              cy="112"
+              rx="22"
+              ry="12"
+              fill="url(#musclePulse)"
+              animate={playing ? { opacity: [0.35, 0.95, 0.35] } : {}}
+              transition={{ duration: 1.8, repeat }}
+            />
+            {/* Forearms on mat */}
+            <line x1="164" y1="106" x2="162" y2="138" stroke="#C4B5FD" strokeWidth="7" strokeLinecap="round" />
+            <line x1="162" y1="138" x2="184" y2="140" stroke="#A78BFA" strokeWidth="6.5" strokeLinecap="round" />
+            {/* Head */}
+            <circle cx="182" cy="96" r="10.5" fill="#EDE9FE" />
+          </motion.g>
+        </g>
       )}
 
+      {/* SQUAT / LUNGE: hip-hinge + knee bend + shoes */}
       {(pattern === 'squat' || pattern === 'lunge') && (
-        <motion.g
-          animate={playing ? { y: [0, 26, 0] } : { y: 0 }}
-          transition={{ duration: dur, repeat, ease: 'easeInOut' }}
-        >
-          <circle cx="120" cy="36" r="11" fill="#C084FC" />
-          <line x1="120" y1="48" x2="120" y2="88" stroke="#8B5CF6" strokeWidth="7" strokeLinecap="round" />
-          {/* Arms forward */}
-          <line x1="120" y1="56" x2="150" y2="66" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-          {/* Legs */}
-          <line x1="120" y1="88" x2="104" y2="115" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-          <line x1="104" y1="115" x2="104" y2="138" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-          <line x1="120" y1="88" x2="136" y2="115" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-          <line x1="136" y1="115" x2="136" y2="138" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-        </motion.g>
+        <g>
+          {/* Fixed feet / sneakers */}
+          <ellipse cx="114" cy="143" rx="9" ry="4" fill="#EDE9FE" />
+          <ellipse cx="146" cy="143" rx="9" ry="4" fill="#EDE9FE" />
+          {/* Shins (angled slightly forward at bottom) */}
+          <motion.line
+            x1="114"
+            y1="141"
+            x2="112"
+            y2="108"
+            stroke="#A78BFA"
+            strokeWidth="8.5"
+            strokeLinecap="round"
+            animate={playing ? { x2: [112, 120, 112], y2: [108, 114, 108] } : {}}
+            transition={{ duration: dur, repeat, ease: 'easeInOut' }}
+          />
+          <motion.line
+            x1="146"
+            y1="141"
+            x2="144"
+            y2="108"
+            stroke="#A78BFA"
+            strokeWidth="8.5"
+            strokeLinecap="round"
+            animate={playing ? { x2: [144, 152, 144], y2: [108, 114, 108] } : {}}
+            transition={{ duration: dur, repeat, ease: 'easeInOut' }}
+          />
+          {/* Thighs (knee to hip) */}
+          <motion.line
+            x1="112"
+            y1="108"
+            x2="118"
+            y2="78"
+            stroke="#C4B5FD"
+            strokeWidth="9.5"
+            strokeLinecap="round"
+            animate={playing ? { x1: [112, 120, 112], y1: [108, 114, 108], x2: [118, 104, 118], y2: [78, 108, 78] } : {}}
+            transition={{ duration: dur, repeat, ease: 'easeInOut' }}
+          />
+          <motion.line
+            x1="144"
+            y1="108"
+            x2="138"
+            y2="78"
+            stroke="#C4B5FD"
+            strokeWidth="9.5"
+            strokeLinecap="round"
+            animate={playing ? { x1: [144, 152, 144], y1: [108, 114, 108], x2: [138, 124, 138], y2: [78, 108, 78] } : {}}
+            transition={{ duration: dur, repeat, ease: 'easeInOut' }}
+          />
+          {/* Moving Upper Body (hips -> torso -> head -> counterbalance arms) */}
+          <motion.g
+            animate={playing ? { x: [0, -14, 0], y: [0, 30, 0] } : { x: 0, y: 0 }}
+            transition={{ duration: dur, repeat, ease: 'easeInOut' }}
+          >
+            <motion.circle
+              cx="128"
+              cy="86"
+              r="20"
+              fill="url(#musclePulse)"
+              animate={playing ? { opacity: [0.25, 0.9, 0.25] } : {}}
+              transition={{ duration: dur, repeat }}
+            />
+            <rect x="119" y="42" width="18" height="40" rx="9" fill="url(#torsoGrad)" />
+            <circle cx="128" cy="28" r="11" fill="#EDE9FE" />
+            {/* Counterbalance arms */}
+            <line x1="132" y1="50" x2="164" y2="62" stroke="#DDD6FE" strokeWidth="6.5" strokeLinecap="round" />
+          </motion.g>
+        </g>
       )}
 
+      {/* PRESS / PULL / CURL: articulated upper-body + barbell/dumbbells */}
       {(pattern === 'press' || pattern === 'pull' || pattern === 'curl') && (
         <g>
-          {/* Torso */}
-          <circle cx="120" cy="44" r="11" fill="#C084FC" />
-          <line x1="120" y1="56" x2="120" y2="100" stroke="#8B5CF6" strokeWidth="7" strokeLinecap="round" />
-          <line x1="120" y1="100" x2="108" y2="138" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-          <line x1="120" y1="100" x2="132" y2="138" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-          {/* Animated Arms + Bar/Dumbbells */}
+          {/* Standing Lower Body */}
+          <ellipse cx="116" cy="143" rx="8" ry="3.5" fill="#EDE9FE" />
+          <ellipse cx="144" cy="143" rx="8" ry="3.5" fill="#EDE9FE" />
+          <line x1="118" y1="96" x2="116" y2="141" stroke="url(#limbGrad)" strokeWidth="9" strokeLinecap="round" />
+          <line x1="142" y1="96" x2="144" y2="141" stroke="url(#limbGrad)" strokeWidth="9" strokeLinecap="round" />
+          {/* Torso & Head */}
+          <rect x="119" y="50" width="22" height="48" rx="10" fill="url(#torsoGrad)" />
+          <circle cx="130" cy="36" r="11" fill="#EDE9FE" />
+          {/* Active upper-body glow */}
+          <motion.circle
+            cx="130"
+            cy="58"
+            r="22"
+            fill="url(#musclePulse)"
+            animate={playing ? { opacity: [0.3, 0.9, 0.3] } : {}}
+            transition={{ duration: dur, repeat }}
+          />
+          {/* Articulated Arms + Barbell */}
           <motion.g
             animate={
               playing
                 ? pattern === 'press'
-                  ? { y: [0, -28, 0] }
+                  ? { y: [0, -34, 0] }
                   : pattern === 'curl'
-                  ? { y: [14, -14, 14] }
-                  : { y: [-12, 12, -12] }
+                  ? { y: [18, -14, 18] }
+                  : { y: [-14, 14, -14] }
                 : { y: 0 }
             }
             transition={{ duration: dur, repeat, ease: 'easeInOut' }}
           >
-            <line x1="92" y1="68" x2="148" y2="68" stroke="#E879F9" strokeWidth="4" strokeLinecap="round" />
-            <circle cx="88" cy="68" r="6" fill="#A855F7" />
-            <circle cx="152" cy="68" r="6" fill="#A855F7" />
+            <line x1="114" y1="62" x2="96" y2="68" stroke="#C4B5FD" strokeWidth="6.5" strokeLinecap="round" />
+            <line x1="146" y1="62" x2="164" y2="68" stroke="#C4B5FD" strokeWidth="6.5" strokeLinecap="round" />
+            {/* Barbell */}
+            <line x1="82" y1="68" x2="178" y2="68" stroke="#E879F9" strokeWidth="4.5" strokeLinecap="round" />
+            <rect x="78" y="59" width="7" height="18" rx="2" fill="#A855F7" />
+            <rect x="175" y="59" width="7" height="18" rx="2" fill="#A855F7" />
           </motion.g>
         </g>
       )}
 
+      {/* CRUNCH: mat + articulated torso curl */}
       {pattern === 'crunch' && (
         <g>
-          {/* Lower body on mat */}
-          <line x1="115" y1="128" x2="165" y2="112" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-          <line x1="165" y1="112" x2="180" y2="136" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-          {/* Animated Upper torso */}
+          <rect x="34" y="142" width="190" height="5" rx="2.5" fill="rgba(139,92,246,0.28)" />
+          {/* Bent knees */}
+          <line x1="126" y1="134" x2="164" y2="108" stroke="url(#limbGrad)" strokeWidth="9" strokeLinecap="round" />
+          <line x1="164" y1="108" x2="186" y2="139" stroke="#A78BFA" strokeWidth="8.5" strokeLinecap="round" />
+          <ellipse cx="190" cy="141" rx="7" ry="3.5" fill="#EDE9FE" />
+          {/* Core glow */}
+          <motion.circle
+            cx="118"
+            cy="128"
+            r="18"
+            fill="url(#musclePulse)"
+            animate={playing ? { opacity: [0.3, 0.95, 0.3] } : {}}
+            transition={{ duration: dur, repeat }}
+          />
+          {/* Articulated Upper Torso */}
           <motion.g
-            animate={playing ? { rotate: [0, 32, 0] } : { rotate: 0 }}
+            animate={playing ? { rotate: [0, 38, 0] } : { rotate: 0 }}
             transition={{ duration: dur, repeat, ease: 'easeInOut' }}
-            style={{ originX: '115px', originY: '128px' }}
+            style={{ originX: '126px', originY: '134px' }}
           >
-            <line x1="65" y1="128" x2="115" y2="128" stroke="#8B5CF6" strokeWidth="7" strokeLinecap="round" />
-            <circle cx="55" cy="122" r="10" fill="#C084FC" />
+            <rect x="74" y="124" width="52" height="16" rx="8" fill="url(#torsoGrad)" />
+            <circle cx="62" cy="126" r="10.5" fill="#EDE9FE" />
+            <line x1="84" y1="126" x2="68" y2="112" stroke="#C4B5FD" strokeWidth="6" strokeLinecap="round" />
           </motion.g>
         </g>
       )}
 
+      {/* CARDIO: dynamic jumping jack / athletic leap */}
       {pattern === 'cardio' && (
         <motion.g
           animate={playing ? { y: [0, -24, 0] } : { y: 0 }}
-          transition={{ duration: dur * 0.65, repeat, ease: 'easeInOut' }}
+          transition={{ duration: dur * 0.6, repeat, ease: 'easeInOut' }}
         >
-          <circle cx="120" cy="40" r="11" fill="#C084FC" />
-          <line x1="120" y1="52" x2="120" y2="96" stroke="#8B5CF6" strokeWidth="7" strokeLinecap="round" />
+          <rect x="120" y="52" width="20" height="46" rx="10" fill="url(#torsoGrad)" />
+          <circle cx="130" cy="38" r="11" fill="#EDE9FE" />
+          {/* Dynamic Arms */}
           <motion.line
             x1="120"
-            y1="62"
+            y1="58"
             x2="86"
-            y2="46"
-            stroke="#A78BFA"
-            strokeWidth="5"
+            y2="34"
+            stroke="#C4B5FD"
+            strokeWidth="7"
             strokeLinecap="round"
-            animate={playing ? { y2: [78, 36, 78] } : {}}
-            transition={{ duration: dur * 0.65, repeat }}
+            animate={playing ? { x2: [104, 82, 104], y2: [86, 30, 86] } : {}}
+            transition={{ duration: dur * 0.6, repeat }}
           />
           <motion.line
-            x1="120"
-            y1="62"
-            x2="154"
-            y2="46"
-            stroke="#A78BFA"
-            strokeWidth="5"
+            x1="140"
+            y1="58"
+            x2="174"
+            y2="34"
+            stroke="#C4B5FD"
+            strokeWidth="7"
             strokeLinecap="round"
-            animate={playing ? { y2: [78, 36, 78] } : {}}
-            transition={{ duration: dur * 0.65, repeat }}
+            animate={playing ? { x2: [156, 178, 156], y2: [86, 30, 86] } : {}}
+            transition={{ duration: dur * 0.6, repeat }}
           />
-          <line x1="120" y1="96" x2="102" y2="136" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-          <line x1="120" y1="96" x2="138" y2="136" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
+          {/* Dynamic Legs */}
+          <motion.line
+            x1="124"
+            y1="96"
+            x2="104"
+            y2="139"
+            stroke="url(#limbGrad)"
+            strokeWidth="8.5"
+            strokeLinecap="round"
+            animate={playing ? { x2: [120, 96, 120] } : {}}
+            transition={{ duration: dur * 0.6, repeat }}
+          />
+          <motion.line
+            x1="136"
+            y1="96"
+            x2="156"
+            y2="139"
+            stroke="url(#limbGrad)"
+            strokeWidth="8.5"
+            strokeLinecap="round"
+            animate={playing ? { x2: [140, 164, 140] } : {}}
+            transition={{ duration: dur * 0.6, repeat }}
+          />
         </motion.g>
       )}
 
+      {/* STRETCH: flowing mobility reach */}
       {pattern === 'stretch' && (
-        <motion.g
-          animate={playing ? { rotate: [-6, 10, -6] } : { rotate: 0 }}
-          transition={{ duration: dur * 1.3, repeat, ease: 'easeInOut' }}
-          style={{ originX: '120px', originY: '130px' }}
-        >
-          <circle cx="120" cy="48" r="10" fill="#C084FC" />
-          <line x1="120" y1="60" x2="120" y2="108" stroke="#8B5CF6" strokeWidth="7" strokeLinecap="round" />
-          <line x1="120" y1="70" x2="152" y2="54" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-          <line x1="120" y1="108" x2="96" y2="138" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-          <line x1="120" y1="108" x2="144" y2="138" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
-        </motion.g>
+        <g>
+          <rect x="34" y="142" width="190" height="5" rx="2.5" fill="rgba(139,92,246,0.28)" />
+          <line x1="124" y1="102" x2="102" y2="140" stroke="url(#limbGrad)" strokeWidth="9" strokeLinecap="round" />
+          <line x1="136" y1="102" x2="158" y2="140" stroke="url(#limbGrad)" strokeWidth="9" strokeLinecap="round" />
+          <motion.g
+            animate={playing ? { rotate: [-8, 14, -8] } : { rotate: 0 }}
+            transition={{ duration: dur * 1.35, repeat, ease: 'easeInOut' }}
+            style={{ originX: '130px', originY: '104px' }}
+          >
+            <rect x="121" y="56" width="18" height="48" rx="9" fill="url(#torsoGrad)" />
+            <circle cx="130" cy="42" r="10.5" fill="#EDE9FE" />
+            <line x1="130" y1="62" x2="168" y2="42" stroke="#C4B5FD" strokeWidth="6.5" strokeLinecap="round" />
+          </motion.g>
+        </g>
       )}
     </svg>
   )
