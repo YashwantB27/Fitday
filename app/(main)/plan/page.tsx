@@ -32,6 +32,7 @@ interface Exercise {
   defaultReps: number | null
   defaultDurationSec: number | null
   defaultRestSec: number
+  instructions?: string | null
   isCustom: boolean
 }
 
@@ -469,13 +470,16 @@ export default function PlanPage() {
                   onClick={() => addExercise(ex)}
                   className="w-full text-left p-3 rounded-xl hover:bg-[var(--surface-hover)] flex items-center justify-between min-h-[52px]"
                 >
-                  <div>
+                  <div className="pr-3">
                     <div className="font-medium text-sm">{ex.name}</div>
                     <div className="text-xs text-[var(--muted)] capitalize">
                       {ex.muscleGroup} · {ex.type === 'TIMED' ? `${ex.defaultDurationSec}s` : `${ex.defaultSets}×${ex.defaultReps}`}
                     </div>
+                    {ex.instructions && (
+                      <div className="text-[11px] text-[var(--muted)] line-clamp-1 mt-0.5">{ex.instructions}</div>
+                    )}
                   </div>
-                  <Plus className="w-4 h-4 text-purple-500" />
+                  <Plus className="w-4 h-4 text-purple-500 shrink-0" />
                 </button>
               ))}
             </div>

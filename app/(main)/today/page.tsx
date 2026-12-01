@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import { Check, ChevronDown, ChevronRight, Coffee, Flame, Play, Sparkles, Timer } from 'lucide-react'
 import { apiFetch, queueOrFetchSetLog } from '@/lib/api'
+import { useAppContext } from '@/components/shared/Providers'
 import { cn, formatDuration, getGreeting, getLocalDateString } from '@/lib/utils'
 import { PlayerPlanItem, PlayerSetLog, WorkoutPlayer } from '@/components/player/WorkoutPlayer'
 import Link from 'next/link'
@@ -28,9 +29,11 @@ interface TodayResponse {
 
 export default function TodayPage() {
   const qc = useQueryClient()
+  const { showToast } = useAppContext()
   const [playerOpen, setPlayerOpen] = useState(false)
   const [doneCollapsed, setDoneCollapsed] = useState(true)
   const [quickTimerItem, setQuickTimerItem] = useState<PlayerPlanItem | null>(null)
+  const [stretchItems, setStretchItems] = useState<PlayerPlanItem[] | null>(null)
 
   const [tz, setTz] = useState('UTC')
   const [localDate, setLocalDate] = useState('')
@@ -104,6 +107,7 @@ export default function TodayPage() {
 
     qc.invalidateQueries({ queryKey: ['today', localDate] })
     qc.invalidateQueries({ queryKey: ['stats', 'summary'] })
+    showToast(nextDone ? `${item.exercise.name} · Set ${setNumber} done` : `Set ${setNumber} unchecked`)
   }
 
   if (!localDate || isLoading) {
@@ -192,6 +196,15 @@ export default function TodayPage() {
         <div>
           <p className="text-xs font-medium text-[var(--muted)] uppercase tracking-wider">{formattedDate}</p>
           <h1 className="text-2xl font-bold tracking-tight">{greeting}</h1>
+          {data.planName && (
+            <Link
+              href="/personalize"
+              className="inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-1 rounded-full glass text-[11px] font-medium text-purple-600 dark:text-purple-300 hover:bg-[var(--surface-hover)] transition-colors"
+            >
+              <span>{data.planName}</span>
+              <span className="text-[var(--muted)]">· Edit</span>
+            </Link>
+          )}
         </div>
 
         <div className="flex items-center gap-3">
@@ -238,12 +251,56 @@ export default function TodayPage() {
               Recovery is part of the plan. Your streak stays intact!
             </p>
           </div>
-          <Link
-            href="/plan"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[var(--surface-hover)] text-sm font-medium min-h-[48px]"
-          >
-            View Weekly Plan
-          </Link>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+            <button
+              onClick={() =>
+                setStretchItems([
+                  {
+                    id: 'stretch-hip',
+                    exerciseId: 'stretch-hip',
+                    sets: 2,
+                    reps: null,
+                    weight: null,
+                    durationSec: 30,
+                    restSec: 15,
+                    notes: 'Each side, breathe steadily',
+                    exercise: { id: 'stretch-hip', name: 'Hip Flexor Stretch', muscleGroup: 'flexibility', type: 'TIMED', instructions: 'Kneel on one knee and gently push hips forward.' },
+                  },
+                  {
+                    id: 'stretch-ham',
+                    exerciseId: 'stretch-ham',
+                    sets: 2,
+                    reps: null,
+                    weight: null,
+                    durationSec: 30,
+                    restSec: 15,
+                    notes: 'Keep back flat',
+                    exercise: { id: 'stretch-ham', name: 'Hamstring Stretch', muscleGroup: 'flexibility', type: 'TIMED', instructions: 'Hinge forward toward toes keeping knees soft.' },
+                  },
+                  {
+                    id: 'stretch-child',
+                    exerciseId: 'stretch-child',
+                    sets: 1,
+                    reps: null,
+                    weight: null,
+                    durationSec: 60,
+                    restSec: 0,
+                    notes: 'Relax shoulders and breathe',
+                    exercise: { id: 'stretch-child', name: "Child's Pose", muscleGroup: 'flexibility', type: 'TIMED', instructions: 'Sit back on heels and reach arms forward.' },
+                  },
+                ])
+              }
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 text-white text-sm font-semibold min-h-[48px] shadow-md shadow-purple-500/20"
+            >
+              <Play className="w-4 h-4 fill-current" /> Quick 5-Min Stretch
+            </button>
+            <Link
+              href="/plan"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[var(--surface-hover)] text-sm font-medium min-h-[48px]"
+            >
+              View Weekly Plan
+            </Link>
+          </div>
         </div>
       ) : totalItems === 0 ? (
         <div className="p-8 rounded-2xl glass text-center space-y-4">
@@ -427,6 +484,22 @@ export default function TodayPage() {
             setQuickTimerItem(null)
             qc.invalidateQueries({ queryKey: ['today'] })
             qc.invalidateQueries({ queryKey: ['stats'] })
+          }}
+        />
+      )}
+      {/* Quick Stretch Player on Rest Day */}
+      {stretchItems && (
+        <WorkoutPlayer
+          date={data.date}
+          sessionId={null}
+          planDayId={null}
+          items={stretchItems}
+          initialSetLogs={[]}
+          units={units}
+          onClose={() => setStretchItems(null)}
+          onComplete={() => {
+            setStretchItems(null)
+            showToast('Quick stretch complete!')
           }}
         />
       )}

@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, SkipForward, Trophy, X } from 'lucide-react'
 import confetti from 'canvas-confetti'
 import { useTimer } from '@/lib/timer/useTimer'
-import { formatClock } from '@/lib/utils'
+import { cn, formatClock } from '@/lib/utils'
 import { apiFetch, queueOrFetchSetLog } from '@/lib/api'
 
 export interface PlayerPlanItem {
@@ -62,8 +62,10 @@ function CircularTimer({
   const progress = durationSec > 0 ? Math.max(0, Math.min(1, remainingSec / durationSec)) : 0
   const strokeDashoffset = circumference * (1 - progress)
 
+  const isFinalCountdown = remainingSec > 0 && remainingSec <= 3
+
   return (
-    <div className="relative flex items-center justify-center w-64 h-64 mx-auto">
+    <div className={cn('relative flex items-center justify-center w-64 h-64 mx-auto transition-transform', isFinalCountdown && 'scale-105 animate-pulse')}>
       <svg className="w-full h-full -rotate-90" viewBox="0 0 256 256">
         <circle
           cx="128"
@@ -297,18 +299,20 @@ export function WorkoutPlayer({
       navigator.vibrate(30)
     }
 
-    queueOrFetchSetLog({
-      sessionId,
-      date,
-      planDayId,
-      planItemId: item.id,
-      exerciseId: item.exerciseId,
-      setNumber: step.setNum,
-      completed: true,
-      repsDone: item.reps,
-      weightUsed: item.weight,
-      durationDoneSec: durationDoneSec ?? item.durationSec,
-    }).catch(() => {})
+    if (!item.id.startsWith('stretch-')) {
+      queueOrFetchSetLog({
+        sessionId,
+        date,
+        planDayId,
+        planItemId: item.id,
+        exerciseId: item.exerciseId,
+        setNumber: step.setNum,
+        completed: true,
+        repsDone: item.reps,
+        weightUsed: item.weight,
+        durationDoneSec: durationDoneSec ?? item.durationSec,
+      }).catch(() => {})
+    }
 
     advanceFrom(step.itemIdx, step.setNum)
   }
@@ -447,6 +451,18 @@ export function WorkoutPlayer({
                   Skip <SkipForward className="w-4 h-4" />
                 </button>
               </div>
+
+              {/* Up Next Preview */}
+              {(step.setNum < items[step.itemIdx].sets || step.itemIdx + 1 < items.length) && (
+                <p className="text-xs text-[var(--muted)] pt-1">
+                  Up next:{' '}
+                  <span className="font-medium text-[var(--fg)]">
+                    {step.setNum < items[step.itemIdx].sets
+                      ? `${items[step.itemIdx].exercise.name} · Set ${step.setNum + 1}`
+                      : `${items[step.itemIdx + 1].exercise.name} (${items[step.itemIdx + 1].sets} sets)`}
+                  </span>
+                </p>
+              )}
             </div>
           </div>
         )}

@@ -122,7 +122,17 @@ export default function HistoryPage() {
 
       {/* 12-Week Calendar Heatmap */}
       <div className="p-4 rounded-2xl glass space-y-3">
-        <h2 className="text-sm font-semibold">Last 12 Weeks</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold">Last 12 Weeks</h2>
+          <div className="flex items-center gap-1 text-[10px] text-[var(--muted)]">
+            <span>Less</span>
+            <span className="w-2.5 h-2.5 rounded-sm bg-[var(--bg)]/60 border border-[var(--border)]" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-purple-500/40" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-purple-500/75" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-purple-500" />
+            <span>More</span>
+          </div>
+        </div>
         <div className="grid grid-cols-12 gap-1.5">
           {heatmapCells.map((cell) => {
             const count = cell.entry?.setsCompleted ?? 0
@@ -165,16 +175,40 @@ export default function HistoryPage() {
         )}
 
         {exProgress?.progress && exProgress.progress.length > 0 && (
-          <div className="space-y-2 pt-1">
-            {exProgress.progress.map((p) => (
-              <div key={p.date} className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-[var(--bg)]/60 border border-[var(--border)]">
-                <span className="font-medium">{p.date}</span>
-                <span className="tabular-nums text-purple-500 dark:text-purple-400 font-semibold">
-                  {p.maxWeight > 0 ? `${p.maxWeight} max · ` : ''}
-                  {p.totalReps > 0 ? `${p.totalReps} reps` : `${p.maxDuration}s`}
-                </span>
-              </div>
-            ))}
+          <div className="space-y-3 pt-1">
+            {/* Mini Bar Chart */}
+            {(() => {
+              const items = exProgress.progress.slice(-12)
+              const vals = items.map((p) => (p.maxWeight > 0 ? p.maxWeight : p.totalReps > 0 ? p.totalReps : p.maxDuration))
+              const maxVal = Math.max(1, ...vals)
+              return (
+                <div className="flex items-end gap-1.5 h-20 px-2 pt-2 pb-1 rounded-xl bg-[var(--bg)]/60 border border-[var(--border)]">
+                  {items.map((p, idx) => {
+                    const pct = Math.max(12, Math.round((vals[idx] / maxVal) * 100))
+                    return (
+                      <div key={p.date} className="flex-1 flex flex-col items-center justify-end h-full" title={`${p.date}: ${vals[idx]}`}>
+                        <div
+                          className="w-full max-w-[20px] rounded-t-md bg-gradient-to-t from-purple-600 to-fuchsia-400 transition-all"
+                          style={{ height: `${pct}%` }}
+                        />
+                      </div>
+                    )
+                  })}
+                </div>
+              )
+            })()}
+
+            <div className="space-y-2">
+              {exProgress.progress.map((p) => (
+                <div key={p.date} className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-[var(--bg)]/60 border border-[var(--border)]">
+                  <span className="font-medium">{p.date}</span>
+                  <span className="tabular-nums text-purple-500 dark:text-purple-400 font-semibold">
+                    {p.maxWeight > 0 ? `${p.maxWeight} max · ` : ''}
+                    {p.totalReps > 0 ? `${p.totalReps} reps` : `${p.maxDuration}s`}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>

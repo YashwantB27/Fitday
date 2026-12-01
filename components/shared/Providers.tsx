@@ -13,6 +13,7 @@ interface ThemeContextValue {
   resolvedTheme: 'light' | 'dark'
   isOnline: boolean
   pendingSyncCount: number
+  showToast: (message: string) => void
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
@@ -21,6 +22,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   resolvedTheme: 'light',
   isOnline: true,
   pendingSyncCount: 0,
+  showToast: () => {},
 })
 
 export function useAppContext() {
@@ -32,7 +34,18 @@ function SyncAndThemeManager({ children }: { children: React.ReactNode }) {
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light')
   const [isOnline, setIsOnline] = useState(true)
   const [pendingSyncCount, setPendingSyncCount] = useState(0)
+  const [toastMsg, setToastMsg] = useState<string | null>(null)
   const qc = useQueryClient()
+
+  const showToast = (message: string) => {
+    setToastMsg(message)
+  }
+
+  useEffect(() => {
+    if (!toastMsg) return
+    const t = setTimeout(() => setToastMsg(null), 2600)
+    return () => clearTimeout(t)
+  }, [toastMsg])
 
   useEffect(() => {
     const saved = localStorage.getItem('fitday_theme') as Theme | null
@@ -69,6 +82,7 @@ function SyncAndThemeManager({ children }: { children: React.ReactNode }) {
       if (count > 0) {
         qc.invalidateQueries({ queryKey: ['today'] })
         qc.invalidateQueries({ queryKey: ['stats'] })
+        setToastMsg(`Synced ${count} offline ${count === 1 ? 'set' : 'sets'}`)
       }
     }
     const onOffline = () => setIsOnline(false)
@@ -91,8 +105,17 @@ function SyncAndThemeManager({ children }: { children: React.ReactNode }) {
   }, [])
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, resolvedTheme, isOnline, pendingSyncCount }}>
+    <ThemeContext.Provider value={{ theme, setTheme, resolvedTheme, isOnline, pendingSyncCount, showToast }}>
       {children}
+      {toastMsg && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full glass text-xs font-semibold text-purple-700 dark:text-purple-200 border-purple-500/40 shadow-lg shadow-purple-500/20 pointer-events-none"
+        >
+          {toastMsg}
+        </div>
+      )}
     </ThemeContext.Provider>
   )
 }
