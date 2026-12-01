@@ -6,6 +6,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, 
 import confetti from 'canvas-confetti'
 import { useTimer } from '@/lib/timer/useTimer'
 import { cn, formatClock } from '@/lib/utils'
+import { getEquipmentTag, getMuscleMeta } from '@/lib/exerciseMeta'
 import { apiFetch, queueOrFetchSetLog } from '@/lib/api'
 
 export interface PlayerPlanItem {
@@ -391,9 +392,20 @@ export function WorkoutPlayer({
         {step.kind === 'EXERCISE' && (
           <div className="flex-1 flex flex-col justify-between items-center text-center">
             <div className="space-y-2 mt-2">
-              <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-purple-500/15 text-purple-600 dark:text-purple-400 capitalize">
-                {items[step.itemIdx].exercise.muscleGroup}
-              </span>
+              {(() => {
+                const muscle = getMuscleMeta(items[step.itemIdx].exercise.muscleGroup)
+                const equip = getEquipmentTag(items[step.itemIdx].exercise.name)
+                return (
+                  <div className="flex items-center justify-center gap-2">
+                    <span className={cn('inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold border', muscle.badgeClass)}>
+                      <span>{muscle.symbol}</span> {muscle.label}
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium glass text-[var(--muted)]">
+                      <span>{equip.symbol}</span> {equip.label}
+                    </span>
+                  </div>
+                )
+              })()}
               <h1 className="text-3xl font-bold tracking-tight">
                 {items[step.itemIdx].exercise.name}
               </h1>
@@ -490,33 +502,44 @@ export function WorkoutPlayer({
               <p className="text-[var(--muted)] mt-1">Great job showing up today.</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 w-full max-w-xs">
-              <div className="p-4 rounded-2xl glass">
-                <div className="text-2xl font-bold tabular-nums">{setsCompleted}</div>
-                <div className="text-xs text-[var(--muted)]">Sets Done</div>
+            <div className="grid grid-cols-3 gap-2.5 w-full max-w-sm">
+              <div className="p-3.5 rounded-2xl glass">
+                <div className="text-xl font-bold tabular-nums">✅ {setsCompleted}</div>
+                <div className="text-[11px] text-[var(--muted)]">Sets Done</div>
               </div>
-              <div className="p-4 rounded-2xl glass">
-                <div className="text-2xl font-bold tabular-nums">
-                  {formatClock(Math.max(1, Math.round((Date.now() - startedAt) / 1000)))}
+              <div className="p-3.5 rounded-2xl glass">
+                <div className="text-xl font-bold tabular-nums">
+                  ⏱️ {formatClock(Math.max(1, Math.round((Date.now() - startedAt) / 1000)))}
                 </div>
-                <div className="text-xs text-[var(--muted)]">Total Time</div>
+                <div className="text-[11px] text-[var(--muted)]">Total Time</div>
+              </div>
+              <div className="p-3.5 rounded-2xl glass">
+                <div className="text-xl font-bold tabular-nums">🔥 ~{Math.max(10, setsCompleted * 9)}</div>
+                <div className="text-[11px] text-[var(--muted)]">Est. kcal</div>
               </div>
             </div>
 
             <div className="space-y-2">
               <p className="text-sm font-medium">How did it feel?</p>
               <div className="flex gap-2 justify-center">
-                {[1, 2, 3, 4, 5].map((r) => (
+                {[
+                  { val: 1, emoji: '😫' },
+                  { val: 2, emoji: '😕' },
+                  { val: 3, emoji: '🙂' },
+                  { val: 4, emoji: '😄' },
+                  { val: 5, emoji: '🤩' },
+                ].map((r) => (
                   <button
-                    key={r}
-                    onClick={() => saveRatingAndClose(r)}
-                    className={`w-12 h-12 rounded-xl border font-bold transition-all ${
-                      rating === r
-                        ? 'bg-purple-500 text-white border-purple-500'
-                        : 'bg-[var(--surface)] border-[var(--border)] hover:border-purple-500'
+                    key={r.val}
+                    onClick={() => saveRatingAndClose(r.val)}
+                    aria-label={`Rate ${r.val} out of 5`}
+                    className={`w-12 h-12 rounded-xl border text-xl flex items-center justify-center transition-all ${
+                      rating === r.val
+                        ? 'bg-purple-500 text-white border-purple-500 scale-110 shadow-md shadow-purple-500/30'
+                        : 'glass hover:border-purple-500'
                     }`}
                   >
-                    {r}
+                    {r.emoji}
                   </button>
                 ))}
               </div>

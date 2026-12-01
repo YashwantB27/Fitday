@@ -22,6 +22,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { Copy, GripVertical, Plus, Search, Trash2, X } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import { cn, formatDuration, WEEKDAY_NAMES } from '@/lib/utils'
+import { getEquipmentTag, getMuscleMeta } from '@/lib/exerciseMeta'
 
 interface Exercise {
   id: string
@@ -92,10 +93,15 @@ function SortableItem({
         <GripVertical className="w-5 h-5" />
       </button>
 
-      <button onClick={onEdit} className="flex-1 text-left">
-        <div className="font-semibold text-sm">{item.exercise.name}</div>
+      <button onClick={onEdit} className="flex-1 text-left space-y-1">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="font-semibold text-sm">{item.exercise.name}</span>
+          <span className={cn('inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold border', getMuscleMeta(item.exercise.muscleGroup).badgeClass)}>
+            {getMuscleMeta(item.exercise.muscleGroup).symbol} {getMuscleMeta(item.exercise.muscleGroup).label}
+          </span>
+        </div>
         <div className="text-xs text-[var(--muted)]">
-          {item.sets} sets ×{' '}
+          {getEquipmentTag(item.exercise.name).symbol} {item.sets} sets ×{' '}
           {item.exercise.type === 'TIMED'
             ? formatDuration(item.durationSec ?? 30)
             : `${item.reps ?? 10} reps${item.weight ? ` @ ${item.weight}` : ''}`}{' '}
@@ -470,13 +476,21 @@ export default function PlanPage() {
                   onClick={() => addExercise(ex)}
                   className="w-full text-left p-3 rounded-xl hover:bg-[var(--surface-hover)] flex items-center justify-between min-h-[52px]"
                 >
-                  <div className="pr-3">
-                    <div className="font-medium text-sm">{ex.name}</div>
-                    <div className="text-xs text-[var(--muted)] capitalize">
-                      {ex.muscleGroup} · {ex.type === 'TIMED' ? `${ex.defaultDurationSec}s` : `${ex.defaultSets}×${ex.defaultReps}`}
+                  <div className="pr-3 space-y-0.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-medium text-sm">{ex.name}</span>
+                      <span className={cn('inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold border', getMuscleMeta(ex.muscleGroup).badgeClass)}>
+                        {getMuscleMeta(ex.muscleGroup).symbol} {getMuscleMeta(ex.muscleGroup).label}
+                      </span>
+                      <span className="text-[10px] text-[var(--muted)]">
+                        {getEquipmentTag(ex.name).symbol} {getEquipmentTag(ex.name).label}
+                      </span>
+                    </div>
+                    <div className="text-xs text-[var(--muted)]">
+                      {ex.type === 'TIMED' ? `⏱️ ${ex.defaultDurationSec}s` : `🔁 ${ex.defaultSets}×${ex.defaultReps}`}
                     </div>
                     {ex.instructions && (
-                      <div className="text-[11px] text-[var(--muted)] line-clamp-1 mt-0.5">{ex.instructions}</div>
+                      <div className="text-[11px] text-[var(--muted)] line-clamp-1">{ex.instructions}</div>
                     )}
                   </div>
                   <Plus className="w-4 h-4 text-purple-500 shrink-0" />

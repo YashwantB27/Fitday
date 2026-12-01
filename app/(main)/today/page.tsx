@@ -7,6 +7,7 @@ import { Check, ChevronDown, ChevronRight, Coffee, Flame, Play, Sparkles, Timer 
 import { apiFetch, queueOrFetchSetLog } from '@/lib/api'
 import { useAppContext } from '@/components/shared/Providers'
 import { cn, formatDuration, getGreeting, getLocalDateString } from '@/lib/utils'
+import { estimateWorkoutStats, getEquipmentTag, getMuscleMeta } from '@/lib/exerciseMeta'
 import { PlayerPlanItem, PlayerSetLog, WorkoutPlayer } from '@/components/player/WorkoutPlayer'
 import Link from 'next/link'
 
@@ -250,6 +251,11 @@ export default function TodayPage() {
             <p className="text-sm text-[var(--muted)] mt-1">
               Recovery is part of the plan. Your streak stays intact!
             </p>
+            <div className="flex flex-wrap justify-center gap-2 mt-3 text-xs">
+              <span className="px-2.5 py-1 rounded-full glass">💧 Hydrate</span>
+              <span className="px-2.5 py-1 rounded-full glass">😴 7–9h Sleep</span>
+              <span className="px-2.5 py-1 rounded-full glass">🧘 Light Mobility</span>
+            </div>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
             <button
@@ -315,6 +321,27 @@ export default function TodayPage() {
         </div>
       ) : (
         <>
+          {/* Workout Summary Strip */}
+          {(() => {
+            const { estimatedMinutes, estimatedCalories } = estimateWorkoutStats(data.items)
+            return (
+              <div className="grid grid-cols-3 gap-2">
+                <div className="p-2.5 rounded-xl glass text-center">
+                  <div className="text-xs font-bold tabular-nums">⏱️ ~{estimatedMinutes}m</div>
+                  <div className="text-[10px] text-[var(--muted)]">Est. Time</div>
+                </div>
+                <div className="p-2.5 rounded-xl glass text-center">
+                  <div className="text-xs font-bold tabular-nums">🔥 ~{estimatedCalories}</div>
+                  <div className="text-[10px] text-[var(--muted)]">Est. kcal</div>
+                </div>
+                <div className="p-2.5 rounded-xl glass text-center">
+                  <div className="text-xs font-bold tabular-nums">💪 {doneCount}/{totalItems}</div>
+                  <div className="text-[10px] text-[var(--muted)]">Exercises</div>
+                </div>
+              </div>
+            )
+          })()}
+
           {/* Primary CTA */}
           <div className="sticky top-3 z-20">
             <button
@@ -344,25 +371,40 @@ export default function TodayPage() {
 
           {/* Pending Exercises */}
           <div className="space-y-3">
-            {pendingItems.map((item) => (
+            {pendingItems.map((item) => {
+              const muscle = getMuscleMeta(item.exercise.muscleGroup)
+              const equip = getEquipmentTag(item.exercise.name)
+              const doneSets = Array.from({ length: item.sets }, (_, i) => i + 1).filter((s) =>
+                isSetDone(item.id, s)
+              ).length
+              return (
               <motion.div
                 key={item.id}
                 layout
                 className="p-4 rounded-2xl glass space-y-3"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div>
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className={cn('inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border', muscle.badgeClass)}>
+                        <span>{muscle.symbol}</span> {muscle.label}
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--bg)]/70 border border-[var(--border)] text-[var(--muted)]">
+                        <span>{equip.symbol}</span> {equip.label}
+                      </span>
+                    </div>
                     <div className="flex items-center gap-2">
                       <h3 className="font-semibold text-base">{item.exercise.name}</h3>
                       {item.exercise.type === 'TIMED' && (
                         <Timer className="w-4 h-4 text-purple-500" aria-label="Timed exercise" />
                       )}
                     </div>
-                    <p className="text-xs text-[var(--muted)] mt-0.5">
+                    <p className="text-xs text-[var(--muted)]">
                       {item.sets} sets ×{' '}
                       {item.exercise.type === 'TIMED'
                         ? formatDuration(item.durationSec ?? 30)
                         : `${item.reps ?? 10} reps${item.weight ? ` @ ${item.weight}${units}` : ''}`}
+                      {doneSets > 0 && ` · ${doneSets}/${item.sets} done`}
                     </p>
                     {item.notes && (
                       <p className="text-xs text-[var(--muted)] italic mt-1">{item.notes}</p>
@@ -401,7 +443,8 @@ export default function TodayPage() {
                   })}
                 </div>
               </motion.div>
-            ))}
+              )
+            })}
           </div>
 
           {/* Completed Section */}

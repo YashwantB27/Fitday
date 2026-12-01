@@ -89,23 +89,23 @@ export default function HistoryPage() {
       <div className="grid grid-cols-2 gap-3">
         <div className="p-4 rounded-2xl glass">
           <div className="flex items-center gap-2 text-fuchsia-500 dark:text-fuchsia-400 text-xs font-semibold">
-            <Flame className="w-4 h-4 fill-current" /> Current Streak
+            <Flame className="w-4 h-4 fill-current" /> 🔥 Current Streak
           </div>
           <div className="text-3xl font-bold tabular-nums mt-1">{summary?.currentStreak ?? 0}d</div>
-          <div className="text-xs text-[var(--muted)]">Best: {summary?.longestStreak ?? 0}d</div>
+          <div className="text-xs text-[var(--muted)]">🏆 Best: {summary?.longestStreak ?? 0}d</div>
         </div>
 
         <div className="p-4 rounded-2xl glass">
           <div className="flex items-center gap-2 text-purple-500 dark:text-purple-400 text-xs font-semibold">
-            <TrendingUp className="w-4 h-4" /> Weekly Rate
+            <TrendingUp className="w-4 h-4" /> ⚡ Weekly Rate
           </div>
           <div className="text-3xl font-bold tabular-nums mt-1">{summary?.weeklyCompletionPct ?? 0}%</div>
-          <div className="text-xs text-[var(--muted)]">{summary?.totalSetsCompleted ?? 0} sets total</div>
+          <div className="text-xs text-[var(--muted)]">✅ {summary?.totalSetsCompleted ?? 0} sets total</div>
         </div>
 
         <div className="p-4 rounded-2xl glass">
           <div className="flex items-center gap-2 text-purple-500 dark:text-purple-400 text-xs font-semibold">
-            <Clock className="w-4 h-4" /> Active Time
+            <Clock className="w-4 h-4" /> ⏱️ Active Time
           </div>
           <div className="text-2xl font-bold tabular-nums mt-1">
             {formatDuration(summary?.totalWorkoutSec ?? 0)}
@@ -114,7 +114,7 @@ export default function HistoryPage() {
 
         <div className="p-4 rounded-2xl glass">
           <div className="flex items-center gap-2 text-purple-500 dark:text-purple-400 text-xs font-semibold">
-            <Award className="w-4 h-4" /> Workouts
+            <Award className="w-4 h-4" /> 💪 Workouts
           </div>
           <div className="text-2xl font-bold tabular-nums mt-1">{summary?.totalSessionsCompleted ?? 0}</div>
         </div>
