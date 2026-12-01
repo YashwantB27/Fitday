@@ -19,10 +19,11 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Copy, GripVertical, Plus, Search, Trash2, X } from 'lucide-react'
+import { Copy, GripVertical, Plus, Search, Trash2, Video, X } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import { cn, formatDuration, WEEKDAY_NAMES } from '@/lib/utils'
 import { getEquipmentTag, getMuscleMeta } from '@/lib/exerciseMeta'
+import { DemoExercise, ExerciseDemoModal } from '@/components/shared/ExerciseDemo'
 
 interface Exercise {
   id: string
@@ -131,6 +132,7 @@ export default function PlanPage() {
   const [muscleFilter, setMuscleFilter] = useState('all')
   const [editingItem, setEditingItem] = useState<PlanItem | null>(null)
   const [copyModalOpen, setCopyModalOpen] = useState(false)
+  const [demoExercise, setDemoExercise] = useState<DemoExercise | null>(null)
   const [copyTargets, setCopyTargets] = useState<number[]>([])
   const [customOpen, setCustomOpen] = useState(false)
   const [customName, setCustomName] = useState('')
@@ -471,12 +473,15 @@ export default function PlanPage() {
 
             <div className="flex-1 overflow-y-auto p-3 space-y-2">
               {(libData?.exercises ?? []).map((ex) => (
-                <button
+                <div
                   key={ex.id}
-                  onClick={() => addExercise(ex)}
-                  className="w-full text-left p-3 rounded-xl hover:bg-[var(--surface-hover)] flex items-center justify-between min-h-[52px]"
+                  className="w-full p-3 rounded-xl hover:bg-[var(--surface-hover)] flex items-center justify-between min-h-[52px] gap-2"
                 >
-                  <div className="pr-3 space-y-0.5">
+                  <button
+                    type="button"
+                    onClick={() => addExercise(ex)}
+                    className="flex-1 text-left pr-2 space-y-0.5"
+                  >
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-medium text-sm">{ex.name}</span>
                       <span className={cn('inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold border', getMuscleMeta(ex.muscleGroup).badgeClass)}>
@@ -492,9 +497,24 @@ export default function PlanPage() {
                     {ex.instructions && (
                       <div className="text-[11px] text-[var(--muted)] line-clamp-1">{ex.instructions}</div>
                     )}
-                  </div>
-                  <Plus className="w-4 h-4 text-purple-500 shrink-0" />
-                </button>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDemoExercise(ex)}
+                    aria-label={`Watch demo for ${ex.name}`}
+                    className="p-2 rounded-lg glass hover:bg-[var(--surface-hover)] text-purple-500 shrink-0"
+                  >
+                    <Video className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => addExercise(ex)}
+                    aria-label={`Add ${ex.name}`}
+                    className="p-2 rounded-lg bg-purple-500/15 text-purple-500 shrink-0"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
               ))}
             </div>
           </div>
@@ -626,6 +646,9 @@ export default function PlanPage() {
             </div>
           </div>
         </div>
+      )}
+      {demoExercise && (
+        <ExerciseDemoModal exercise={demoExercise} onClose={() => setDemoExercise(null)} />
       )}
     </div>
   )

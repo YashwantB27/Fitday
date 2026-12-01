@@ -3,11 +3,12 @@
 import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import { Check, ChevronDown, ChevronRight, Coffee, Flame, Play, Sparkles, Timer } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Coffee, Flame, Play, Sparkles, Timer, Video } from 'lucide-react'
 import { apiFetch, queueOrFetchSetLog } from '@/lib/api'
 import { useAppContext } from '@/components/shared/Providers'
 import { cn, formatDuration, getGreeting, getLocalDateString } from '@/lib/utils'
 import { estimateWorkoutStats, getEquipmentTag, getMuscleMeta } from '@/lib/exerciseMeta'
+import { DemoExercise, ExerciseDemoModal } from '@/components/shared/ExerciseDemo'
 import { PlayerPlanItem, PlayerSetLog, WorkoutPlayer } from '@/components/player/WorkoutPlayer'
 import Link from 'next/link'
 
@@ -35,6 +36,7 @@ export default function TodayPage() {
   const [doneCollapsed, setDoneCollapsed] = useState(true)
   const [quickTimerItem, setQuickTimerItem] = useState<PlayerPlanItem | null>(null)
   const [stretchItems, setStretchItems] = useState<PlayerPlanItem[] | null>(null)
+  const [demoExercise, setDemoExercise] = useState<DemoExercise | null>(null)
 
   const [tz, setTz] = useState('UTC')
   const [localDate, setLocalDate] = useState('')
@@ -410,14 +412,24 @@ export default function TodayPage() {
                       <p className="text-xs text-[var(--muted)] italic mt-1">{item.notes}</p>
                     )}
                   </div>
-                  {item.exercise.type === 'TIMED' && (
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
-                      onClick={() => setQuickTimerItem(item)}
-                      className="px-3 py-2 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-300 text-xs font-semibold flex items-center gap-1.5 min-h-[40px]"
+                      type="button"
+                      onClick={() => setDemoExercise(item.exercise)}
+                      aria-label={`Watch demo for ${item.exercise.name}`}
+                      className="px-2.5 py-2 rounded-xl glass hover:bg-[var(--surface-hover)] text-xs font-medium flex items-center gap-1 min-h-[40px]"
                     >
-                      <Play className="w-3.5 h-3.5 fill-current" /> Start
+                      <Video className="w-3.5 h-3.5 text-purple-500" /> Demo
                     </button>
-                  )}
+                    {item.exercise.type === 'TIMED' && (
+                      <button
+                        onClick={() => setQuickTimerItem(item)}
+                        className="px-3 py-2 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-300 text-xs font-semibold flex items-center gap-1.5 min-h-[40px]"
+                      >
+                        <Play className="w-3.5 h-3.5 fill-current" /> Start
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Set Checkboxes */}
@@ -545,6 +557,9 @@ export default function TodayPage() {
             showToast('Quick stretch complete!')
           }}
         />
+      )}
+      {demoExercise && (
+        <ExerciseDemoModal exercise={demoExercise} onClose={() => setDemoExercise(null)} />
       )}
     </div>
   )

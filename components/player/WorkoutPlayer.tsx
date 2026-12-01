@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, SkipForward, Trophy, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, SkipForward, Trophy, Video, X } from 'lucide-react'
 import confetti from 'canvas-confetti'
 import { useTimer } from '@/lib/timer/useTimer'
 import { cn, formatClock } from '@/lib/utils'
 import { getEquipmentTag, getMuscleMeta } from '@/lib/exerciseMeta'
+import { ExerciseDemoCard } from '@/components/shared/ExerciseDemo'
 import { apiFetch, queueOrFetchSetLog } from '@/lib/api'
 
 export interface PlayerPlanItem {
@@ -243,6 +244,7 @@ export function WorkoutPlayer({
   const [setsCompleted, setSetsCompleted] = useState(() => initialSetLogs.filter((s) => s.completed).length)
   const [rating, setRating] = useState<number | null>(null)
   const [showExitConfirm, setShowExitConfirm] = useState(false)
+  const [showDemo, setShowDemo] = useState(false)
 
   // Find first uncompleted set
   const [step, setStep] = useState<PlayerStep>(() => {
@@ -412,7 +414,20 @@ export function WorkoutPlayer({
               {items[step.itemIdx].notes && (
                 <p className="text-sm text-[var(--muted)]">{items[step.itemIdx].notes}</p>
               )}
+              <button
+                type="button"
+                onClick={() => setShowDemo(!showDemo)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass text-xs font-medium text-purple-600 dark:text-purple-300"
+              >
+                <Video className="w-3.5 h-3.5" /> {showDemo ? 'Hide Form Demo' : 'Watch Form Demo'}
+              </button>
             </div>
+
+            {showDemo && (
+              <div className="w-full my-3 text-left">
+                <ExerciseDemoCard exercise={items[step.itemIdx].exercise} compact />
+              </div>
+            )}
 
             <div className="my-6 w-full">
               {items[step.itemIdx].exercise.type === 'TIMED' ? (
